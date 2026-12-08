@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { draftIds, initialState, judgedCount, withKit, type AppState, type Update } from './state'
 import { kitFor } from './data/presets'
-import { TopBar, Sidebar } from './components/TopBar'
+import { TopBar, Sidebar, LensToggle } from './components/TopBar'
+import { MODEL_INFO } from './components/ModelsSheet'
+import { Sheet } from './components/ui'
 import { ModelsSheet } from './components/ModelsSheet'
 import { Warning, Btn } from './components/ui'
 import { warnings, WARN_STEP } from './lib/warnings'
@@ -20,6 +22,22 @@ export default function App() {
   const [loading, setLoading] = useState<number | null>(null)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
   const [models, setModels] = useState(false)
+  const [lens, setLens] = useState(false)
+  const [lensInfo, setLensInfo] = useState<string | null>(null)
+
+  useEffect(() => {
+    document.body.classList.toggle('lens', lens)
+    if (!lens) return
+    const onClick = (e: MouseEvent) => {
+      const el = (e.target as HTMLElement).closest('main [data-model]') as HTMLElement | null
+      if (!el) return
+      e.preventDefault()
+      e.stopPropagation()
+      setLensInfo(el.dataset.model ?? null)
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [lens])
   const toastTimer = useRef<number | undefined>(undefined)
 
   const toast = useCallback((m: string) => {
@@ -79,7 +97,10 @@ export default function App() {
         <span className="b2" />
         <span className="b3" />
       </div>
-      <TopBar s={s} onStep={goStep} onModels={() => setModels(true)} />
+      <TopBar s={s} onStep={goStep} onModels={() => setModels(true)} lens={lens} onLens={() => setLens((l) => !l)} />
+      <div className="fixed right-6 top-5 z-40 hidden lg:block">
+        <LensToggle on={lens} onToggle={() => setLens((l) => !l)} className="!min-h-10 px-4" />
+      </div>
       <Sidebar s={s} onStep={goStep} />
 
       <main className="mx-auto max-w-6xl px-4 pt-5 lg:ml-[292px] lg:px-8 lg:pt-8">
@@ -164,6 +185,28 @@ export default function App() {
         <div role="status" className="fixed inset-x-0 bottom-32 z-50 flex justify-center px-5">
           <div className="fade-in rounded-full bg-ink px-5 py-3 text-[15px] font-medium text-white shadow-lg">{toastMsg}</div>
         </div>
+      )}
+
+      {lens && (
+        <div className="fixed inset-x-0 bottom-24 z-40 flex justify-center px-4 lg:left-[292px]">
+          <p className="glass max-w-xl !rounded-full px-4 py-2 text-center text-[13px] font-medium text-ink">
+            Every highlighted part is a course model at work. Tap one to see what it changes.
+          </p>
+        </div>
+      )}
+      {lensInfo && (
+        <Sheet title={lensInfo} onClose={() => setLensInfo(null)}>
+          {(() => {
+            const k = lensInfo.startsWith('Jagged') ? 0 : lensInfo.startsWith('Rogers') ? 1 : lensInfo.startsWith('4Ps') ? 2 : lensInfo.startsWith('Houde') ? 3 : 4
+            const m = MODEL_INFO[k]
+            return (
+              <>
+                <p>{m.why}</p>
+                <p className="mt-3 text-muted">What it changes in LocalFit: {m.how}</p>
+              </>
+            )
+          })()}
+        </Sheet>
       )}
 
       <ModelsSheet

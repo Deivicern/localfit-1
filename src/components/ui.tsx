@@ -65,6 +65,7 @@ export function AiDraft({
   title,
   id,
   extra,
+  model = 'Jagged frontier · AI side',
 }: {
   children: ReactNode
   verified?: boolean
@@ -72,10 +73,12 @@ export function AiDraft({
   title?: string
   id?: string
   extra?: ReactNode
+  model?: string
 }) {
   return (
     <div
       id={id}
+      data-model={model}
       className={`rounded-[20px] border p-5 transition-colors ${verified ? 'card border-solid !border-good/40' : 'border-dashed border-dash bg-white/60'}`}
     >
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -100,9 +103,9 @@ export function AiDraft({
   )
 }
 
-export function HumanCall({ children, title, id, right }: { children: ReactNode; title?: string; id?: string; right?: ReactNode }) {
+export function HumanCall({ children, title, id, right, model = 'Jagged frontier · Human side' }: { children: ReactNode; title?: string; id?: string; right?: ReactNode; model?: string }) {
   return (
-    <div id={id} className="card !border-accent/35 p-5">
+    <div id={id} data-model={model} className="card !border-accent/35 p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[13px] font-medium text-accent">Your call</span>
         {right}
@@ -113,9 +116,9 @@ export function HumanCall({ children, title, id, right }: { children: ReactNode;
   )
 }
 
-export function Card({ children, id, className = '' }: { children: ReactNode; id?: string; className?: string }) {
+export function Card({ children, id, className = '', model }: { children: ReactNode; id?: string; className?: string; model?: string }) {
   return (
-    <div id={id} className={`card card-lift p-5 ${className}`}>
+    <div id={id} data-model={model} className={`card card-lift p-5 ${className}`}>
       {children}
     </div>
   )
@@ -123,7 +126,7 @@ export function Card({ children, id, className = '' }: { children: ReactNode; id
 
 export function Warning({ model, children }: { model: string; children: ReactNode }) {
   return (
-    <div role="status" className="rounded-2xl border border-warnline bg-warnbg px-4 py-3 text-[15px] leading-snug text-ink">
+    <div role="status" data-model={`${model} warning`} className="rounded-2xl border border-warnline bg-warnbg px-4 py-3 text-[15px] leading-snug text-ink">
       <span className="font-semibold">{model}.</span> {children}
     </div>
   )

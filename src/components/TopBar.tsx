@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ScanEye } from 'lucide-react'
 import type { AppState } from '../state'
 import { draftIds, judgedCount } from '../state'
 import { Sheet } from './ui'
@@ -18,8 +19,21 @@ function Mark() {
 
 const reachableFn = (s: AppState) => (i: number) => i <= s.maxStep && !(i === 4 && judgedCount(s) < 5)
 
+export function LensToggle({ on, onToggle, className = '' }: { on: boolean; onToggle: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={on}
+      className={`glass-pill inline-flex min-h-9 items-center gap-1.5 px-3 text-[13px] font-medium ${on ? '!bg-accent !text-white !border-accent' : 'text-ink'} ${className}`}
+    >
+      <ScanEye size={16} strokeWidth={1.75} /> Model lens
+    </button>
+  )
+}
+
 /** Mobile and tablet: glass top bar with the step segments. */
-export function TopBar({ s, onStep, onModels }: { s: AppState; onStep: (i: number) => void; onModels: () => void }) {
+export function TopBar({ s, onStep, onModels, lens, onLens }: { s: AppState; onStep: (i: number) => void; onModels: () => void; lens: boolean; onLens: () => void }) {
   const reachable = reachableFn(s)
   return (
     <header className="sticky top-0 z-30 px-3 pt-3 lg:hidden">
@@ -28,12 +42,15 @@ export function TopBar({ s, onStep, onModels }: { s: AppState; onStep: (i: numbe
           <span className="flex items-center gap-2 text-[17px] font-semibold text-ink">
             <Mark /> LocalFit
           </span>
-          <span className="ml-auto text-[14px] text-ink">
-            Step {s.step + 1} of 5 · {STEPS[s.step].label.split(' ')[0]}
+          <span className="ml-auto flex items-center gap-2">
+            <LensToggle on={lens} onToggle={onLens} />
+            <button type="button" onClick={onModels} className="glass-pill min-h-9 px-3 text-[13px] font-medium text-ink">
+              Models
+            </button>
           </span>
-          <button type="button" onClick={onModels} className="glass-pill min-h-9 px-3 text-[13px] font-medium text-ink">
-            Models
-          </button>
+        </div>
+        <div className="mt-1 text-[13px] text-ink">
+          Step {s.step + 1} of 5 · {STEPS[s.step].label}
         </div>
         <ol className="mt-2 grid grid-cols-5 gap-1.5" aria-label="Steps">
           {STEPS.map((st, i) => (

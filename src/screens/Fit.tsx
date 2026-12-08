@@ -51,14 +51,14 @@ export function Fit({ s, update }: { s: AppState; update: Update }) {
 
       <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
       <div className="space-y-4 lg:col-span-7 lg:space-y-6">
-      <Card id="fitbars">
+      <Card id="fitbars" model="Rogers · 5 attributes">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[18px] font-semibold">Fit by attribute</h3>
           <span className="flex items-center gap-1.5 text-[12px] text-muted"><span className="h-3 w-0.5 bg-ink" /> AI suggestion</span>
         </div>
         <FitBars human={sc} ai={ai} touched={s.touched} />
       </Card>
-      <HumanCall id="compat" title={`Compatibility: ${sc.compatibility}/10`} right={<ModelChip label="Rogers · Compatibility · 35%" why="Compatibility is the fit with local habits, values and price expectations. Starbucks failed here in Australia. It has the biggest weight in the readiness score." />}>
+      <HumanCall id="compat" model="Rogers · Compatibility (human call)" title={`Compatibility: ${sc.compatibility}/10`} right={<ModelChip label="Rogers · Compatibility · 35%" why="Compatibility is the fit with local habits, values and price expectations. Starbucks failed here in Australia. It has the biggest weight in the readiness score." />}>
         <p className="text-[15px] text-muted">The average of four questions.</p>
         <div className="divide-y divide-line">
           {kit.compatSubs.map((c) => (
@@ -76,7 +76,7 @@ export function Fit({ s, update }: { s: AppState; update: Update }) {
         {note('compatibility')}
       </HumanCall>
 
-      <HumanCall id="trial" title="Trialability" right={<ModelChip label="Rogers · Trialability · 25%" why="If locals can try it cheaply (a sample, a pop-up, one cup), they adopt faster, and the company learns faster." />}>
+      <HumanCall id="trial" model="Rogers · Trialability (human call)" title="Trialability" right={<ModelChip label="Rogers · Trialability · 25%" why="If locals can try it cheaply (a sample, a pop-up, one cup), they adopt faster, and the company learns faster." />}>
         <ScoreSlider
           label="How cheaply can locals try it before committing?"
           value={s.attrs.trialability}
@@ -88,7 +88,7 @@ export function Fit({ s, update }: { s: AppState; update: Update }) {
         {note('trialability')}
       </HumanCall>
 
-      <HumanCall title="Other Rogers attributes" right={<span className="text-[13px] text-muted">40% together</span>}>
+      <HumanCall model="Rogers · Secondary attributes" title="Other Rogers attributes" right={<span className="text-[13px] text-muted">40% together</span>}>
         <div className="divide-y divide-line">
           {SECONDARY.map(({ k, q, why }) => (
             <div key={k} className="pt-3">
@@ -107,8 +107,8 @@ export function Fit({ s, update }: { s: AppState; update: Update }) {
       </HumanCall>
       </div>
       <div className="lg:col-span-5">
-        <div className="space-y-4 lg:sticky lg:top-8">
-      <Card id="radar">
+        <div className="space-y-4 lg:sticky lg:top-20">
+      <Card id="radar" model="Rogers · Radar">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[18px] font-semibold">Adoption radar</h3>
           <ModelChip label="Rogers · 5 attributes" why="Rogers’ diffusion of innovations: five attributes predict how fast a new product spreads. The larger the green shape, the faster locals are likely to adopt." />

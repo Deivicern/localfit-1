@@ -50,7 +50,7 @@ export function Reposition({ s, update }: { s: AppState; update: Update }) {
             <h3 className="text-[20px] font-semibold">Types of innovation</h3>
             <ModelChip label="4Ps · Tidd & Bessant" why="Innovation can change the product, the process, the position or the paradigm. Entering a new country is often a position problem: the same product needs a different meaning and customer." />
           </div>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-2" data-model="4Ps · Tidd & Bessant">
             {FOUR_PS.map((p) => {
               const on = p.k === 'Position'
               return (
@@ -61,7 +61,7 @@ export function Reposition({ s, update }: { s: AppState; update: Update }) {
               )
             })}
           </div>
-          <AiDraft extra={<ModelChip label="4Ps · Position" />}>
+          <AiDraft model="4Ps · Position innovation" extra={<ModelChip label="4Ps · Position" />}>
             <p className="mb-3 text-[15px] text-muted">AI proposes positions for {s.setup.targetCountry}. You choose one. It carries into the prototypes and the verdict.</p>
             <div className="space-y-2" role="radiogroup" aria-label="Choose a position">
               {kit.positions.map((p) => {
@@ -98,7 +98,7 @@ export function Reposition({ s, update }: { s: AppState; update: Update }) {
             <h3 className="text-[20px] font-semibold">What each test tests</h3>
             <ModelChip label="Houde & Hill · Prototypes" why="Houde and Hill (1997): a prototype tests the Role (does it fit the customer’s life?), the Look and feel, or the Implementation. Test the Role first: it is the cheapest place to be wrong." />
           </div>
-          <Card className="lg:sticky lg:top-8">
+          <Card model="Houde & Hill · Triangle" className="lg:sticky lg:top-20">
             <Triangle protos={kit.prototypes} selected={s.selected} onPick={pick} />
             <p className="text-center text-[14px] text-muted">Tap a dot or a card to add it to the test plan.</p>
             <div className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4">
@@ -120,6 +120,7 @@ export function Reposition({ s, update }: { s: AppState; update: Update }) {
               <div
                 key={p.id}
                 id={`proto-${p.id}`}
+                data-model={`Houde & Hill · ${HH_LABEL[d]}`}
                 className={`flex flex-col rounded-[20px] border p-5 ${on ? 'card card-lift !border-accent/50' : 'border-dashed border-dash bg-white/60'}`}
               >
                 <div className="flex items-start gap-3">
@@ -156,7 +157,7 @@ export function Reposition({ s, update }: { s: AppState; update: Update }) {
         </div>
       </section>
 
-      <HumanCall id="plan" title="Your test plan">
+      <HumanCall id="plan" model="Jagged frontier · Human side · test plan" title="Your test plan">
         {t.sel.length === 0 ? (
           <p className="text-muted">No prototypes selected yet.</p>
         ) : (

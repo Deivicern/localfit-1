@@ -14,7 +14,7 @@ export function GenZPanel({ s, update }: { s: AppState; update: Update }) {
         <h3 className="text-[20px] font-semibold">Gen Z early signal</h3>
         <ModelChip label="Gen Z signal" why="Young customers try a new brand first and share their verdict online within days, long before company reports notice. This panel helps you pick which test to run first." />
       </div>
-      <AiDraft verified={!!s.verified.genz} onVerify={(v) => update((st) => ({ ...st, verified: { ...st.verified, genz: v } }))}>
+      <AiDraft model="Gen Z early signal (simulated)" verified={!!s.verified.genz} onVerify={(v) => update((st) => ({ ...st, verified: { ...st.verified, genz: v } }))}>
         <p className="mb-4 text-[15px] text-muted">
           Simulation, not real data. Five imagined young people in {s.setup.targetCountry}. Use it only to choose which prototype to run.
         </p>

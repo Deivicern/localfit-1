@@ -56,7 +56,7 @@ export function Verdict({ s, toast, onRestart }: { s: AppState; toast: (m: strin
     <div className="space-y-6">
       <SectionTitle title={`${s.setup.productName} in ${s.setup.targetCountry}`} />
 
-      <HumanCall right={<ModelChip label="Rogers · Readiness" why="Your five Rogers scores, weighted, decide the verdict. Change a slider in step 3 and the verdict changes. The AI suggestions are not used." />}>
+      <HumanCall model="Rogers · Readiness verdict" right={<ModelChip label="Rogers · Readiness" why="Your five Rogers scores, weighted, decide the verdict. Change a slider in step 3 and the verdict changes. The AI suggestions are not used." />}>
         <div className="text-[40px] font-semibold leading-none text-ink">{v.word}</div>
         <div className="mt-3 text-[16px] text-muted">Readiness {r.readiness}/100</div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">

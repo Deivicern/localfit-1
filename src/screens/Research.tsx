@@ -27,7 +27,7 @@ export function FrontierMeter({ s }: { s: AppState }) {
   const ids = draftIds(s)
   const n = ids.filter((i) => s.verified[i]).length
   return (
-    <div id="frontier">
+    <div id="frontier" data-model="Jagged frontier · Frontier meter">
       <div className="flex items-center justify-between text-[15px]">
         <span className="text-ink">
           {n} of {ids.length} AI drafts verified
@@ -71,7 +71,7 @@ export function Research({ s, update, toast }: { s: AppState; update: Update; to
 
       <div className="grid gap-4 lg:grid-cols-2">
         {s.kit.research.map((r) => (
-          <AiDraft key={r.id} title={r.title} verified={!!s.verified[r.id]} onVerify={(v) => setVerified(r.id, v)}>
+          <AiDraft key={r.id} model={`Jagged frontier · AI side · informs Rogers ${ATTR_SHORT[r.informs]}`} title={r.title} verified={!!s.verified[r.id]} onVerify={(v) => setVerified(r.id, v)}>
             <div className="mb-3">
               <ModelChip label={`Rogers · ${ATTR_SHORT[r.informs]}`} />
             </div>
