@@ -5,7 +5,7 @@ Landfall (repo name `localfit`) is the moment a ship first reaches new land. The
 **Live app:** https://localfit-two.vercel.app
 **Repo:** https://github.com/augustaskertenis/localfit
 **Demo path (2 min):** open https://localfit-two.vercel.app/?demo=1 → tap **Try the Starbucks Australia case** → Continue through Research, Fit, Re-position → Verdict (Hindsight replay + Launch passport). Or tap **Scan a product** → **Nutella** sample.
-**Opening screen:** a cinematic intro (wordmark, glow, film grain) shows once per session; Skip or scroll to enter.
+**Opening screen:** a cinematic intro (wordmark, glow, film grain) shows once per session; scroll, tap or press Enter to enter (auto-continues after 4.5s).
 **Presentation mode:** https://localfit-two.vercel.app/?demo=1 (loads the Starbucks case; → / ← move between steps, L toggles Model lens, P jumps to the Launch passport)
 
 MNG304 Principles of Management and Entrepreneurship · Topic 10 hackathon · Challenge I4 "A product the new country doesn't want".

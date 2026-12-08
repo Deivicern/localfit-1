@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ScanBarcode } from 'lucide-react'
 
 const WORD = 'Landfall'
 
 /** Cinematic opening screen. Technique adapted from the author's own NODD intro. */
-export function Intro({ onScan, onCase, onSkip }: { onScan: () => void; onCase: () => void; onSkip: () => void }) {
+export function Intro({ onSkip }: { onSkip: () => void }) {
   const ref = useRef<HTMLElement>(null)
   const [leaving, setLeaving] = useState(false)
   const leave = (then: () => void) => {
@@ -29,29 +28,33 @@ export function Intro({ onScan, onCase, onSkip }: { onScan: () => void; onCase: 
     const onTouchStart = (e: TouchEvent) => (y0 = e.touches[0].clientY)
     const onTouchMove = (e: TouchEvent) => y0 - e.touches[0].clientY > 40 && skipRef.current()
     const onKey = (e: KeyboardEvent) => {
-      if (['ArrowDown', 'PageDown', ' ', 'Escape'].includes(e.key)) {
+      if (['Enter', ' ', 'ArrowRight', 'ArrowDown', 'PageDown', 'Escape'].includes(e.key)) {
         e.preventDefault()
+        e.stopImmediatePropagation()
         skipRef.current()
       }
     }
+    // Auto-continue if the user does nothing
+    const auto = window.setTimeout(() => skipRef.current(), 4500)
     window.addEventListener('pointermove', onMove)
     window.addEventListener('wheel', onWheel, { passive: true })
     window.addEventListener('touchstart', onTouchStart, { passive: true })
     window.addEventListener('touchmove', onTouchMove, { passive: true })
-    window.addEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
     document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('wheel', onWheel)
       window.removeEventListener('touchstart', onTouchStart)
       window.removeEventListener('touchmove', onTouchMove)
-      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', onKey, true)
+      window.clearTimeout(auto)
       document.body.style.overflow = ''
     }
   }, [])
 
   return (
-    <section ref={ref} aria-label="Landfall" className={`intro ${leaving ? 'is-leaving' : ''}`}>
+    <section ref={ref} aria-label="Landfall. Tap, scroll or press Enter to continue" role="button" tabIndex={-1} onClick={() => skipRef.current()} className={`intro ${leaving ? 'is-leaving' : ''}`}>
       <div className="intro-stage">
         <span aria-hidden className="intro-spark" />
         <div aria-hidden className="intro-glow" />
@@ -66,24 +69,15 @@ export function Intro({ onScan, onCase, onSkip }: { onScan: () => void; onCase: 
           </h1>
           <div aria-hidden className="intro-line" />
           <p className="intro-tag">Test the market before you land.</p>
-          <div className="intro-actions">
-            <button type="button" onClick={() => leave(onScan)} className="intro-btn intro-btn--solid">
-              <ScanBarcode size={18} strokeWidth={1.5} /> Scan a product
-            </button>
-            <button type="button" onClick={() => leave(onCase)} className="intro-btn">
-              Try the Starbucks case
-            </button>
-          </div>
-          <p className="intro-meta">MNG304 · Challenge I4 · built in 3 hours</p>
         </div>
       </div>
       <div aria-hidden className="intro-grain" />
       <div aria-hidden className="intro-vignette" />
-      <button type="button" onClick={() => leave(onSkip)} className="intro-skip">Skip</button>
-      <button type="button" onClick={() => leave(onSkip)} className="intro-scroll" aria-label="Enter the app">
-        <span>Scroll</span>
-        <i aria-hidden />
-      </button>
+      <div aria-hidden className="intro-scroll">
+        <span className="cue-desk">Scroll</span>
+        <span className="cue-touch">Tap</span>
+        <i />
+      </div>
     </section>
   )
 }

@@ -167,11 +167,6 @@ export default function App() {
     {intro && (
       <Intro
         onSkip={endIntro}
-        onScan={() => { endIntro(); setScan(true) }}
-        onCase={() => {
-          endIntro()
-          setS({ ...initialState, setup: { ...PRESETS[0].setup }, presetId: PRESETS[0].id })
-        }}
       />
     )}
     <div className={`min-h-dvh pb-36 ${revealed ? 'app-reveal' : ''}`} aria-hidden={intro || undefined}>
