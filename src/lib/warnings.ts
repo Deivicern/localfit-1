@@ -18,7 +18,7 @@ export function warnings(s: AppState): Warn[] {
     out.push({
       id: 'frontier',
       model: 'Jagged frontier',
-      text: "Compatibility unchecked: you haven't verified any local-habit research. AI drafts need human judgement before you score fit.",
+      text: "Compatibility is unchecked. You have not verified any local-habit research yet. AI drafts need a human check before you score the fit.",
     })
   }
   const sc = scores(s)
@@ -26,32 +26,32 @@ export function warnings(s: AppState): Warn[] {
     out.push({
       id: 'trial',
       model: 'Rogers · Trialability',
-      text: "Low trialability: locals can't try this cheaply. Rogers says adoption will be slow, so run a pop-up or sample test first.",
+      text: "Trialability is low. Locals can't try this cheaply, so adoption will be slow. Run a pop-up or sample test first.",
     })
   }
   if (s.touched.compatibility && sc.compatibility < 4) {
     out.push({
       id: 'compat',
       model: 'Rogers · Compatibility',
-      text: `Compatibility is ${sc.compatibility}/10: the product clashes with local habits. The verdict is capped at ADAPT until you re-position it.`,
+      text: `Compatibility is ${sc.compatibility}/10. The product clashes with local habits, so the verdict is capped at Adapt until you re-position it.`,
     })
   }
   const pos = s.kit.positions.find((p) => p.id === s.positionId)
   if (!pos || pos.home) {
     out.push({
       id: 'position',
-      model: '4Ps · Position innovation',
-      text: "You're re-using the home-country position. Position innovation (4Ps) is missing — pick a local position.",
+      model: '4Ps · Position',
+      text: "You're re-using the home-country position. Position innovation is missing. Pick a local position below.",
     })
   }
   const sel = s.kit.prototypes.filter((p) => s.selected.includes(p.id))
   if (sel.length === 0) {
-    out.push({ id: 'noproto', model: 'Houde & Hill', text: 'No prototype selected: you would test at full scale. Pick at least one cheap test.' })
+    out.push({ id: 'noproto', model: 'Houde & Hill', text: 'No prototype is selected, so the full launch would be the first test. Pick at least one cheap test.' })
   } else if (sel.every((p) => dominant(p) === 'impl')) {
     out.push({
       id: 'implonly',
       model: 'Houde & Hill · Role',
-      text: 'All your prototypes test Implementation only. Houde & Hill: test Role first — does it fit the customer\'s life at all?',
+      text: 'All your prototypes test Implementation only. Test Role first: does it fit the customer\'s life at all?',
     })
   } else if (!sel.some((p) => dominant(p) === 'role')) {
     out.push({

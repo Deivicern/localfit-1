@@ -13,7 +13,7 @@ export function templateKit(s: SetupData): Kit {
       { id: 'habits', title: 'Local habits', icon: '🏠', informs: 'compatibility',
         text: `How do people in ${to} already buy and use ${cat}? Check where they buy it (supermarket, online, specialist shop), how often, and with whom. If ${p} needs a new routine that people in ${to} don't have yet, adoption will be slower than in ${home}.` },
       { id: 'competitors', title: 'Competitors & their price', icon: '🏪', informs: 'advantage',
-        text: `List the 3 most popular local ${cat} brands in ${to} and their shelf price. ${p} launches at ≈ ${price} converted — check whether that is above or below the local leader and what locals think the local leader does better.` },
+        text: `List the 3 most popular local ${cat} brands in ${to} and their shelf price. ${p} launches at ≈ ${price} converted. Check whether that is above or below the local leader and what locals think the local leader does better.` },
       { id: 'values', title: 'Cultural values', icon: '🧭', informs: 'compatibility',
         text: `Which values shape ${cat} choices in ${to}: local pride, health, tradition, status, sustainability? Brands from ${home} may be seen as exciting or as "foreign". Check how earlier foreign entrants in ${cat} were received.` },
       { id: 'price', title: 'Typical price for this category', icon: '💲', informs: 'compatibility',
@@ -22,7 +22,7 @@ export function templateKit(s: SetupData): Kit {
         text: `Pack size, taste, language on the package and format may need to change for ${to}. Small trial sizes and single-unit purchase make it cheap for locals to try ${p} before committing.` },
     ],
     compatSubs: [
-      { id: 'consume', question: `Does it match how people in ${to} already use ${cat}?`, ai: { score: 5, reason: 'Unknown — generic estimate. Verify with local research.' } },
+      { id: 'consume', question: `Does it match how people in ${to} already use ${cat}?`, ai: { score: 5, reason: 'Unknown, generic estimate. Verify with local research.' } },
       { id: 'price', question: 'Is the price in line with local norms?', ai: { score: 5, reason: `Depends on how ${price} compares with local brands.` } },
       { id: 'taste', question: 'Does taste / format match local preference?', ai: { score: 5, reason: 'Format usually needs small local changes.' } },
       { id: 'values', question: 'Does the brand fit local values?', ai: { score: 5, reason: `Check how ${home} brands are perceived in ${to}.` } },
@@ -34,7 +34,7 @@ export function templateKit(s: SetupData): Kit {
       observability: { score: 6, reason: 'Can others see people using it (social media, public use)?' },
     },
     positions: [
-      { id: 'home', home: true, title: `Same as ${home}`, pitch: `Copy the ${home} product, price and message 1:1.`, fixesGap: 'Fixes nothing — keeps every compatibility gap.' },
+      { id: 'home', home: true, title: `Same as ${home}`, pitch: `Copy the ${home} product, price and message 1:1.`, fixesGap: 'Fixes nothing. Keeps every compatibility gap.' },
       { id: 'local', title: `Localised ${cat} for ${to}`, pitch: `Adapt taste, pack size and price to the local norm; keep the ${p} brand.`, fixesGap: 'Taste/format + price gap' },
       { id: 'niche', title: `Premium niche: "the ${home} original"`, pitch: `Small range sold in specialist / expat shops in big cities at a premium.`, fixesGap: 'Values gap (authentic import, not a copy)' },
       { id: 'occasion', title: 'New occasion for young locals', pitch: `Position ${p} for a moment locals don't serve yet (on-the-go, study, sport, gifting).`, fixesGap: 'Consumption habit gap' },
@@ -47,7 +47,7 @@ export function templateKit(s: SetupData): Kit {
       { id: 'vouchers', name: 'Price-test vouchers', description: 'Hand out vouchers at 3 different first-purchase prices; track redemptions and repeat.', role: 0.45, look: 0.05, impl: 0.5, costEur: 1200, days: 14, testWith: 'Commuters / shoppers in 2 locations', metric: 'Repeat at full price ≥ 20%', kill: 'Repeat < 10% at the planned price', genZDays: 10 },
     ],
     personas: [
-      { name: 'Alex', age: 19, city: to, platform: 'TikTok', post: `ok ${p} just landed here. tried it once — curious but the price is a lot for a student`, emoji: '😐', sentiment: 0 },
+      { name: 'Alex', age: 19, city: to, platform: 'TikTok', post: `ok ${p} just landed here. tried it once, curious but the price is a lot for a student`, emoji: '😐', sentiment: 0 },
       { name: 'Sam', age: 22, city: to, platform: 'Instagram', post: `Love that ${p} is finally here, been seeing it on ${home} TikTok for ages 🔥`, emoji: '😍', sentiment: 2 },
       { name: 'Noa', age: 20, city: to, platform: 'X', post: `why does it taste different from what I expected? feels made for ${home}, not for us`, emoji: '😕', sentiment: -1 },
       { name: 'Kai', age: 24, city: to, platform: 'Instagram', post: `honestly our local brand does this better and cheaper. pass.`, emoji: '😬', sentiment: -2 },

@@ -27,7 +27,7 @@ export const starbucksAustralia: Preset = {
         icon: '☕',
         informs: 'compatibility',
         text:
-          'Australians (esp. Melbourne & Sydney) already drink espresso daily at independent cafés, a culture built by Italian and Greek migrants since the 1950s. The default order is a flat white, long black or small latte — not a large flavoured drink. People go to "their" local café and know the barista by name.',
+          'Australians (esp. Melbourne & Sydney) already drink espresso daily at independent cafés, a culture built by Italian and Greek migrants since the 1950s. The default order is a flat white, long black or small latte, not a large flavoured drink. People go to "their" local café and know the barista by name.',
       },
       {
         id: 'competitors',
@@ -35,7 +35,7 @@ export const starbucksAustralia: Preset = {
         icon: '🏪',
         informs: 'advantage',
         text:
-          'Thousands of independent cafés (≈ A$2.50–3.00 for a flat white), Gloria Jean\'s (Australian-owned chain, ≈ A$3.00), McCafé (since 1993, cheaper). Starbucks would launch at ≈ A$3.80–4.50 for a comparable drink — the most expensive option on the street, without being seen as better coffee.',
+          'Thousands of independent cafés (≈ A$2.50–3.00 for a flat white), Gloria Jean\'s (Australian-owned chain, ≈ A$3.00), McCafé (since 1993, cheaper). Starbucks would launch at ≈ A$3.80–4.50 for a comparable drink, the most expensive option on the street, without being seen as better coffee.',
       },
       {
         id: 'values',
@@ -59,7 +59,7 @@ export const starbucksAustralia: Preset = {
         icon: '👅',
         informs: 'trialability',
         text:
-          'Locals prefer strong, less sweet espresso, smaller cup sizes and ceramic cups to drink in. Very sweet, large drinks are seen as "milkshakes". Single-cup purchase makes trying it cheap — the risk is that the first try confirms "too sweet, too pricey".',
+          'Locals prefer strong, less sweet espresso, smaller cup sizes and ceramic cups to drink in. Very sweet, large drinks are seen as "milkshakes". Single-cup purchase makes trying it cheap, the risk is that the first try confirms "too sweet, too pricey".',
       },
     ],
     compatSubs: [
@@ -85,10 +85,10 @@ export const starbucksAustralia: Preset = {
       },
     ],
     suggestions: {
-      trialability: { score: 7, reason: 'One cup is cheap to try and stores are visible — locals can test it easily (and reject it just as fast).' },
+      trialability: { score: 7, reason: 'One cup is cheap to try and stores are visible, locals can test it easily (and reject it just as fast).' },
       advantage: { score: 3, reason: 'Hardly better than the local café on taste or price; only advantages are consistency, wifi and long opening hours.' },
       complexity: { score: 8, reason: 'Ordering coffee is simple, but the long US-style menu and cup sizes confuse at first.' },
-      observability: { score: 8, reason: 'Branded cups and CBD locations are highly visible — good and bad reviews spread fast.' },
+      observability: { score: 8, reason: 'Branded cups and CBD locations are highly visible, good and bad reviews spread fast.' },
     },
     positions: [
       {
@@ -96,7 +96,7 @@ export const starbucksAustralia: Preset = {
         home: true,
         title: 'Same as USA: "the third place" with big sweet drinks',
         pitch: 'Copy the US store, menu and prices 1:1.',
-        fixesGap: 'Fixes nothing — keeps every compatibility gap.',
+        fixesGap: 'Fixes nothing. Keeps every compatibility gap.',
       },
       {
         id: 'flatwhite',
@@ -178,7 +178,7 @@ export const starbucksAustralia: Preset = {
       { name: 'Mia', age: 19, city: 'Melbourne', platform: 'TikTok', post: 'tried the new US coffee place. it\'s literally a milkshake w caramel. $4.50?? my uni café does a better flat white for $2.80', emoji: '😬', sentiment: -2 },
       { name: 'Jack', age: 22, city: 'Sydney', platform: 'Instagram', post: 'Big comfy chairs + wifi + open till late = new study spot. Coffee is mid tho.', emoji: '🙂', sentiment: 1 },
       { name: 'Priya', age: 20, city: 'Brisbane', platform: 'X', post: 'Frappuccino on a 35° day actually slaps. wouldn\'t buy a hot one here.', emoji: '😍', sentiment: 1 },
-      { name: 'Tom', age: 24, city: 'Melbourne', platform: 'Instagram', post: 'Why would I leave my local where Sam knows my order for a chain that spells my name wrong 😂', emoji: '😕', sentiment: -1 },
+      { name: 'Tom', age: 24, city: 'Melbourne', platform: 'Instagram', post: 'Why would I leave my local where Sam knows my order for a chain that spells my name wrong lol', emoji: '😕', sentiment: -1 },
       { name: 'Chloe', age: 18, city: 'Perth', platform: 'TikTok', post: 'cups are cute for the gram but I\'m not paying that every day. once was enough', emoji: '😐', sentiment: 0 },
     ],
     risks: {
@@ -186,9 +186,9 @@ export const starbucksAustralia: Preset = {
       trialability: 'Locals can\'t try it cheaply before stores open, so the first real test is the full-scale launch.',
       advantage: 'No clear reason to switch: local cafés are cheaper and rated better on coffee.',
       complexity: 'US-style menu and cup sizes confuse customers used to a short café menu.',
-      observability: 'Negative word of mouth spreads as fast as the branded cups — bad verdicts go viral in days.',
+      observability: 'Negative word of mouth spreads as fast as the branded cups, bad verdicts go viral in days.',
     },
     hindsight:
-      'If Starbucks had run LocalFit in 1999: Compatibility ≈ 2/10 → verdict ADAPT, not GO. A €3k university pop-up test would have shown within a week that sweet drinks + premium price fail — before 80+ stores opened. In 2008 Starbucks closed over 70% of its Australian stores (CNBC, Jul 2018).',
+      'If Starbucks had run LocalFit in 1999: Compatibility ≈ 2/10 → verdict ADAPT, not GO. A €3k university pop-up test would have shown within a week that sweet drinks + premium price fail, before 80+ stores opened. In 2008 Starbucks closed over 70% of its Australian stores (CNBC, Jul 2018).',
   },
 }

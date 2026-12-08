@@ -1,50 +1,51 @@
 import type { AppState, Update } from '../state'
 import { AiDraft, ModelChip } from './ui'
 
+const MOOD: Record<number, string> = { [-2]: 'Negative', [-1]: 'Doubtful', 0: 'Neutral', 1: 'Positive', 2: 'Excited' }
+
 export function GenZPanel({ s, update }: { s: AppState; update: Update }) {
   if (!s.kit) return null
   const avg = s.kit.personas.reduce((a, p) => a + p.sentiment, 0) / s.kit.personas.length
-  const mood = avg <= -0.5 ? 'Mostly negative' : avg < 0.5 ? 'Mixed' : 'Mostly positive'
+  const mood = avg <= -0.5 ? 'mostly negative' : avg < 0.5 ? 'mixed' : 'mostly positive'
   const fastest = [...s.kit.prototypes].sort((a, b) => a.genZDays - b.genZDays).slice(0, 2)
   return (
-    <section id="genz" className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <h3 className="text-xl font-bold">Gen Z early-signal panel</h3>
-        <ModelChip
-          model="genz"
-          label="Gen Z early signal"
-          why="Young customers try a new brand first and post a verdict within days — long before company reports notice."
-        />
+    <section id="genz" className="space-y-3 pt-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-[20px] font-semibold">Gen Z early signal</h3>
+        <ModelChip label="Gen Z signal" why="Young customers try a new brand first and share their verdict online within days, long before company reports notice. This panel helps you pick which test to run first." />
       </div>
       <AiDraft verified={!!s.verified.genz} onVerify={(v) => update((st) => ({ ...st, verified: { ...st.verified, genz: v } }))}>
-        <p className="mb-3 rounded-lg bg-black/30 px-3 py-2 text-[14px] text-violet-200">
-          ⚗️ <b>Simulation, not real data.</b> 5 imagined young locals in {s.setup.targetCountry}. Use it only to choose <i>which</i> prototype to run.
+        <p className="mb-4 text-[15px] text-muted">
+          Simulation, not real data. Five imagined young people in {s.setup.targetCountry}. Use it only to choose which prototype to run.
         </p>
-        <ul className="space-y-2.5">
+        <ul className="divide-y divide-line">
           {s.kit.personas.map((p) => (
-            <li key={p.name} className="rounded-xl border border-white/10 bg-zinc-950/70 p-3">
+            <li key={p.name} className="py-3">
               <div className="flex items-center gap-2 text-[14px]">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-400 font-bold text-zinc-950">
-                  {p.name[0]}
+                <span className="font-medium text-ink">@{p.name.toLowerCase()}_{p.age}</span>
+                <span className="text-muted">· {p.city} · {p.platform}</span>
+                <span
+                  className={`ml-auto rounded-md px-2 py-0.5 text-[12px] font-medium ${
+                    p.sentiment > 0 ? 'bg-accent-soft text-accent' : p.sentiment < 0 ? 'bg-[#f6e9e7] text-red' : 'bg-tag text-muted'
+                  }`}
+                >
+                  {MOOD[p.sentiment]}
                 </span>
-                <b className="text-zinc-100">@{p.name.toLowerCase()}_{p.age}</b>
-                <span className="text-zinc-500">· {p.city} · {p.platform}</span>
-                <span className="ml-auto text-2xl" aria-label="sentiment">{p.emoji}</span>
               </div>
-              <p className="mt-1.5 text-[16px] leading-snug text-zinc-200">{p.post}</p>
+              <p className="mt-1 text-[16px] leading-snug text-ink">“{p.post}”</p>
             </li>
           ))}
         </ul>
-        <div className="mt-3 rounded-lg border border-lime-400/30 bg-lime-500/10 px-3 py-2 text-[15px] text-lime-100">
-          <b>Signal: {mood}</b> ({avg >= 0 ? '+' : ''}{avg.toFixed(1)} on −2…+2). Fastest verdict: run{' '}
+        <p className="mt-3 border-t border-line pt-3 text-[15px] text-ink">
+          Signal is {mood}. Fastest verdict:{' '}
           {fastest.map((f, i) => (
             <span key={f.id}>
               {i > 0 && ' or '}
-              <b>{f.name}</b> (~{f.genZDays}d)
+              <span className="font-medium">{f.name}</span> (about {f.genZDays} day{f.genZDays > 1 ? 's' : ''})
             </span>
-          ))}{' '}
-          before anything that takes months.
-        </div>
+          ))}
+          . Run these before anything that takes months.
+        </p>
       </AiDraft>
     </section>
   )

@@ -1,15 +1,15 @@
 import type { AppState, Update } from '../state'
 import { judgedCount, scores } from '../state'
 import type { AttrKey } from '../types'
-import { HumanCall, ModelChip, SectionTitle } from '../components/ui'
+import { Card, HumanCall, ModelChip, SectionTitle } from '../components/ui'
 import { ScoreSlider } from '../components/ScoreSlider'
 import { Radar } from '../components/Radar'
 import { ATTR_LABEL, aiCompat, readiness } from '../lib/scoring'
 
-const SECONDARY: { k: Exclude<AttrKey, 'compatibility' | 'trialability'>; q: string }[] = [
-  { k: 'advantage', q: 'Is it clearly better than what locals use now?' },
-  { k: 'complexity', q: 'Is it simple to understand and use? (10 = very simple)' },
-  { k: 'observability', q: 'Can others easily see people using it?' },
+const SECONDARY: { k: Exclude<AttrKey, 'compatibility' | 'trialability'>; q: string; why: string }[] = [
+  { k: 'advantage', q: 'Is it clearly better than what locals use now?', why: 'Rogers: people adopt faster when the new option is clearly better than what they already use.' },
+  { k: 'complexity', q: 'Is it simple to understand and use? (10 is very simple)', why: 'Rogers: complex products spread slowly. Here a high score means low complexity.' },
+  { k: 'observability', q: 'Can others easily see people using it?', why: 'Rogers: when others can see a product in use, word of mouth spreads faster, good or bad.' },
 ]
 
 export function Fit({ s, update }: { s: AppState; update: Update }) {
@@ -29,12 +29,12 @@ export function Fit({ s, update }: { s: AppState; update: Update }) {
     update((st) => ({ ...st, subs: { ...st.subs, [id]: v }, touched: { ...st.touched, compatibility: true } }))
   const note = (k: AttrKey) => (
     <label className="mt-2 block">
-      <span className="mb-1 block text-[14px] font-medium text-amber-200/90">Why I scored this</span>
+      <span className="mb-1.5 block text-[14px] text-muted">Why I scored this</span>
       <input
         value={s.notes[k]}
-        placeholder="e.g. Checked 3 local cafés: flat white A$2.80"
+        placeholder="For example: checked 3 local cafés, flat white A$2.80"
         onChange={(e) => update((st) => ({ ...st, notes: { ...st.notes, [k]: e.target.value } }))}
-        className="min-h-12 w-full rounded-xl border border-white/15 bg-zinc-950 px-3 py-2 text-[16px] outline-none placeholder:text-zinc-600 focus:border-amber-400"
+        className="min-h-12 w-full rounded-xl border border-line bg-white px-3 py-2 text-[16px] outline-none placeholder:text-faint focus:border-accent"
       />
     </label>
   )
@@ -42,96 +42,82 @@ export function Fit({ s, update }: { s: AppState; update: Update }) {
   const judged = judgedCount(s)
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <SectionTitle
-        kicker="Step 3 · Humans judge the fit"
         title="Will locals adopt it? You decide."
-        sub="AI suggests a score (violet ghost ring). You set the real score. Judge all 5 Rogers attributes to unlock the verdict."
+        sub="The dashed circle on each slider is the AI suggestion. You set the real score. Score all five Rogers attributes to unlock the verdict."
       />
-      <div className="flex flex-wrap gap-2">
-        <ModelChip model="rogers" label="Rogers · Diffusion of innovations" why="Rogers: products spread faster when they fit local habits (compatibility) and are cheap to try (trialability)." />
-        <ModelChip model="frontier" label="Jagged frontier · Human side" why="Judging fit needs local context and values — the part of the frontier where humans beat AI." />
-      </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_400px]">
-        <div className="space-y-5">
-          <HumanCall
-            id="compat"
-            title={`Compatibility · ${sc.compatibility}/10`}
-            right={<ModelChip model="rogers" label="Rogers · Compatibility · 35%" why="Fit with local habits, values and price expectations — the attribute Starbucks failed in Australia." />}
-          >
-            <p className="mb-2 text-[15px] text-zinc-400">Average of 4 sub-questions:</p>
-            <div className="divide-y divide-white/10">
-              {kit.compatSubs.map((c) => (
-                <ScoreSlider
-                  key={c.id}
-                  label={c.question}
-                  value={s.subs[c.id] ?? 5}
-                  ai={c.ai.score}
-                  aiReason={c.ai.reason}
-                  touched={s.touched.compatibility}
-                  onChange={(v) => setSub(c.id, v)}
-                />
-              ))}
-            </div>
-            {note('compatibility')}
-          </HumanCall>
-
-          <HumanCall
-            id="trial"
-            title="Trialability"
-            right={<ModelChip model="rogers" label="Rogers · Trialability · 25%" why="If locals can try it cheaply (sample, pop-up, one cup), they adopt faster — and you learn faster." />}
-          >
-            <ScoreSlider
-              label="How cheaply can locals try it before committing?"
-              value={s.attrs.trialability}
-              ai={kit.suggestions.trialability.score}
-              aiReason={kit.suggestions.trialability.reason}
-              touched={s.touched.trialability}
-              onChange={(v) => setAttr('trialability', v)}
-            />
-            {note('trialability')}
-          </HumanCall>
-
-          <HumanCall title="Other Rogers attributes" right={<ModelChip model="rogers" label="Rogers · secondary · 40%" why="Relative advantage, complexity and observability complete Rogers' five attributes." />}>
-            <div className="divide-y divide-white/10">
-              {SECONDARY.map(({ k, q }) => (
-                <div key={k}>
-                  <div className="pt-2 text-[13px] font-semibold uppercase tracking-wide text-emerald-300/90">Rogers · {ATTR_LABEL[k]}</div>
-                  <ScoreSlider
-                    small
-                    label={q}
-                    value={s.attrs[k]}
-                    ai={kit.suggestions[k].score}
-                    aiReason={kit.suggestions[k].reason}
-                    touched={s.touched[k]}
-                    onChange={(v) => setAttr(k, v)}
-                  />
-                </div>
-              ))}
-            </div>
-          </HumanCall>
+      <Card id="radar">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[18px] font-semibold">Adoption radar</h3>
+          <ModelChip label="Rogers · 5 attributes" why="Rogers’ diffusion of innovations: five attributes predict how fast a new product spreads. The larger the green shape, the faster locals are likely to adopt." />
         </div>
-
-        <div className="lg:sticky lg:top-36 lg:self-start">
-          <div id="radar" className="rounded-2xl border border-white/10 bg-zinc-900/70 p-4">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold">Adoption radar</h3>
-              <ModelChip model="rogers" label="Rogers · 5 attributes" why="The bigger the orange shape, the faster locals are likely to adopt." />
-            </div>
-            <Radar human={sc} ai={ai} />
-            <div className="mt-1 flex flex-wrap justify-center gap-4 text-[13px]">
-              <span className="flex items-center gap-1.5 text-amber-300"><span className="h-3 w-5 rounded-sm bg-amber-500/60" /> Your call</span>
-              <span className="flex items-center gap-1.5 text-violet-300"><span className="h-3 w-5 rounded-sm border-2 border-dashed border-violet-400" /> AI suggestion</span>
-            </div>
-            <div className="mt-3 rounded-xl bg-black/40 p-3 text-center">
-              <div className="text-[13px] uppercase tracking-wider text-zinc-400">Live readiness</div>
-              <div className="text-3xl font-extrabold tabular-nums">{r.readiness}<span className="text-lg text-zinc-500">/100</span></div>
-              <div className="text-[14px] text-zinc-400">{judged}/5 attributes judged {judged < 5 ? '· verdict locked 🔒' : '· verdict unlocked ✓'}</div>
-            </div>
+        <Radar human={sc} ai={ai} />
+        <div className="mt-1 flex flex-wrap justify-center gap-5 text-[13px] text-muted">
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded-sm border-2 border-accent bg-accent/15" /> Your scores</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded-sm border border-dashed border-faint" /> AI suggestion</span>
+        </div>
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
+          <div>
+            <div className="text-[14px] text-muted">Readiness so far</div>
+            <div className="text-[24px] font-semibold tabular-nums">{r.readiness}/100</div>
+          </div>
+          <div className="text-right text-[14px] text-muted">
+            {judged} of 5 scored
+            <br />
+            {judged < 5 ? 'Verdict locked' : 'Verdict unlocked'}
           </div>
         </div>
-      </div>
+      </Card>
+
+      <HumanCall id="compat" title={`Compatibility: ${sc.compatibility}/10`} right={<ModelChip label="Rogers · Compatibility · 35%" why="Compatibility is the fit with local habits, values and price expectations. Starbucks failed here in Australia. It has the biggest weight in the readiness score." />}>
+        <p className="text-[15px] text-muted">The average of four questions.</p>
+        <div className="divide-y divide-line">
+          {kit.compatSubs.map((c) => (
+            <ScoreSlider
+              key={c.id}
+              label={c.question}
+              value={s.subs[c.id] ?? 5}
+              ai={c.ai.score}
+              aiReason={c.ai.reason}
+              touched={s.touched.compatibility}
+              onChange={(v) => setSub(c.id, v)}
+            />
+          ))}
+        </div>
+        {note('compatibility')}
+      </HumanCall>
+
+      <HumanCall id="trial" title="Trialability" right={<ModelChip label="Rogers · Trialability · 25%" why="If locals can try it cheaply (a sample, a pop-up, one cup), they adopt faster, and the company learns faster." />}>
+        <ScoreSlider
+          label="How cheaply can locals try it before committing?"
+          value={s.attrs.trialability}
+          ai={kit.suggestions.trialability.score}
+          aiReason={kit.suggestions.trialability.reason}
+          touched={s.touched.trialability}
+          onChange={(v) => setAttr('trialability', v)}
+        />
+        {note('trialability')}
+      </HumanCall>
+
+      <HumanCall title="Other Rogers attributes" right={<span className="text-[13px] text-muted">40% together</span>}>
+        <div className="divide-y divide-line">
+          {SECONDARY.map(({ k, q, why }) => (
+            <div key={k} className="pt-3">
+              <ModelChip label={`Rogers · ${ATTR_LABEL[k]}`} why={why} />
+              <ScoreSlider
+                label={q}
+                value={s.attrs[k]}
+                ai={kit.suggestions[k].score}
+                aiReason={kit.suggestions[k].reason}
+                touched={s.touched[k]}
+                onChange={(v) => setAttr(k, v)}
+              />
+            </div>
+          ))}
+        </div>
+      </HumanCall>
     </div>
   )
 }

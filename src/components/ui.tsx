@@ -1,40 +1,60 @@
 import { useState, type ReactNode } from 'react'
+import { Check, Info, X } from 'lucide-react'
 
 export type ModelId = 'frontier' | 'rogers' | 'fourps' | 'houde' | 'genz'
 
-const MODEL_STYLE: Record<ModelId, string> = {
-  frontier: 'bg-violet-500/15 text-violet-200 border-violet-400/40',
-  rogers: 'bg-emerald-500/15 text-emerald-200 border-emerald-400/40',
-  fourps: 'bg-sky-500/15 text-sky-200 border-sky-400/40',
-  houde: 'bg-pink-500/15 text-pink-200 border-pink-400/40',
-  genz: 'bg-lime-500/15 text-lime-200 border-lime-400/40',
+/** Plain bottom sheet used for "Why this matters" explanations. */
+export function Sheet({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center" onClick={onClose}>
+      <div
+        className="fade-in w-full max-w-lg rounded-t-2xl border border-line bg-white p-5 pb-8 sm:rounded-2xl"
+        style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom))' }}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-label={title}
+      >
+        <div className="mb-3 flex items-start justify-between gap-4">
+          <h3 className="text-[18px] font-semibold text-ink">{title}</h3>
+          <button type="button" onClick={onClose} aria-label="Close" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted">
+            <X size={18} strokeWidth={1.5} />
+          </button>
+        </div>
+        <div className="text-[16px] leading-relaxed text-ink">{children}</div>
+      </div>
+    </div>
+  )
 }
 
-/** Visible label naming the course model + tap-to-expand "Why this matters". */
-export function ModelChip({ model, label, why }: { model: ModelId; label: string; why?: string }) {
+/** Theory label. One neutral style for every model: the text carries the meaning. */
+export function ModelChip({ label, why }: { model?: ModelId; label: string; why?: string }) {
   const [open, setOpen] = useState(false)
+  const inner = (
+    <>
+      <span>{label}</span>
+      {why && <Info size={14} strokeWidth={1.5} className="text-muted" aria-hidden />}
+    </>
+  )
   return (
-    <span className="inline-flex flex-col items-start gap-1 max-w-full">
-      <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-semibold tracking-wide ${MODEL_STYLE[model]}`}>
-        <span className="truncate">{label}</span>
-        {why && (
-          <button
-            type="button"
-            aria-label={`Why ${label} matters`}
-            onClick={() => setOpen((o) => !o)}
-            className="ml-0.5 grid h-6 w-6 place-items-center rounded-full border border-current/40 text-[12px] font-bold hover:bg-white/10"
-          >
-            i
-          </button>
-        )}
-      </span>
-      {open && why && (
-        <span className="rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-[14px] leading-snug text-zinc-300">
-          <b className="text-zinc-100">Why this matters: </b>
-          {why}
-        </span>
+    <>
+      {why ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`${label}: why this matters`}
+          className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-tag px-2.5 py-1 text-left text-[13px] font-medium text-ink"
+        >
+          {inner}
+        </button>
+      ) : (
+        <span className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-tag px-2.5 py-1 text-[13px] font-medium text-ink">{inner}</span>
       )}
-    </span>
+      {open && why && (
+        <Sheet title={label} onClose={() => setOpen(false)}>
+          {why}
+        </Sheet>
+      )}
+    </>
   )
 }
 
@@ -43,46 +63,34 @@ export function AiDraft({
   verified,
   onVerify,
   title,
-  icon,
   id,
+  extra,
 }: {
   children: ReactNode
   verified?: boolean
   onVerify?: (v: boolean) => void
   title?: string
-  icon?: string
   id?: string
+  extra?: ReactNode
 }) {
   return (
-    <div
-      id={id}
-      className={`rounded-2xl border-2 border-dashed p-4 sm:p-5 transition-colors ${
-        verified ? 'border-violet-400/70 bg-violet-500/[0.07]' : 'border-violet-400/45 bg-violet-500/[0.04]'
-      }`}
-    >
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-violet-300">
-          <span aria-hidden>🤖</span> AI draft · {verified ? 'verified by a human ✓' : 'prepared with Claude, unverified'}
-        </span>
+    <div id={id} className={`rounded-2xl border bg-white p-5 ${verified ? 'border-solid border-ink' : 'border-dashed border-dash'}`}>
+      <div className="mb-2 flex items-center gap-1.5 text-[13px] text-muted">
+        {verified ? (
+          <>
+            <Check size={15} strokeWidth={2} className="text-accent" /> <span className="text-ink">Verified by you</span>
+          </>
+        ) : (
+          'AI draft · unverified'
+        )}
+        {extra && <span className="ml-auto">{extra}</span>}
       </div>
-      {title && (
-        <h3 className="mb-2 flex items-center gap-2 text-lg font-semibold text-zinc-50">
-          {icon && <span aria-hidden>{icon}</span>}
-          {title}
-        </h3>
-      )}
+      {title && <h3 className="mb-2 text-[18px] font-semibold text-ink">{title}</h3>}
       {children}
       {onVerify && (
-        <label className="mt-3 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-violet-400/30 bg-black/30 px-3 py-2 text-[15px] select-none">
-          <input
-            type="checkbox"
-            checked={!!verified}
-            onChange={(e) => onVerify(e.target.checked)}
-            className="h-6 w-6 accent-violet-400"
-          />
-          <span className={verified ? 'text-violet-200 font-semibold' : 'text-zinc-300'}>
-            {verified ? 'Verified — I checked this' : 'Verify: I checked this is true locally'}
-          </span>
+        <label className="mt-4 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line px-3 text-[15px] select-none">
+          <input type="checkbox" checked={!!verified} onChange={(e) => onVerify(e.target.checked)} className="h-5 w-5 accent-[#1f5c46]" />
+          <span className="text-ink">{verified ? 'Verified' : 'I checked this. Mark as verified'}</span>
         </label>
       )}
     </div>
@@ -91,41 +99,39 @@ export function AiDraft({
 
 export function HumanCall({ children, title, id, right }: { children: ReactNode; title?: string; id?: string; right?: ReactNode }) {
   return (
-    <div id={id} className="rounded-2xl border-2 border-solid border-amber-500/70 bg-amber-500/[0.04] p-4 sm:p-5">
+    <div id={id} className="rounded-2xl border border-ink bg-white p-5">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-amber-300">
-          <span aria-hidden>👤</span> Human call
-        </span>
+        <span className="text-[13px] font-medium text-ink">Your call</span>
         {right}
       </div>
-      {title && <h3 className="mb-2 text-lg font-semibold text-zinc-50">{title}</h3>}
+      {title && <h3 className="mb-2 text-[18px] font-semibold text-ink">{title}</h3>}
       {children}
     </div>
   )
 }
 
-export function Warning({ children, tone = 'warn' }: { children: ReactNode; tone?: 'warn' | 'ok' }) {
+export function Card({ children, id, className = '' }: { children: ReactNode; id?: string; className?: string }) {
   return (
-    <div
-      role="status"
-      className={`flex gap-3 rounded-xl border px-4 py-3 text-[15px] leading-snug ${
-        tone === 'ok'
-          ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-100'
-          : 'border-amber-400/50 bg-amber-500/10 text-amber-100'
-      }`}
-    >
-      <span aria-hidden className="text-lg leading-none">{tone === 'ok' ? '✓' : '⚠'}</span>
-      <div>{children}</div>
+    <div id={id} className={`rounded-2xl border border-line bg-white p-5 ${className}`}>
+      {children}
+    </div>
+  )
+}
+
+export function Warning({ model, children }: { model: string; children: ReactNode }) {
+  return (
+    <div role="status" className="rounded-xl border border-warnline bg-warnbg px-4 py-3 text-[15px] leading-snug text-ink">
+      <span className="font-semibold">{model}.</span> {children}
     </div>
   )
 }
 
 export function SectionTitle({ kicker, title, sub }: { kicker?: string; title: string; sub?: string }) {
   return (
-    <div className="mb-4">
-      {kicker && <div className="mb-1 text-[13px] font-semibold uppercase tracking-widest text-amber-400">{kicker}</div>}
-      <h2 className="text-2xl font-bold leading-tight text-zinc-50 sm:text-3xl">{title}</h2>
-      {sub && <p className="mt-2 text-zinc-400">{sub}</p>}
+    <div className="mb-2">
+      {kicker && <div className="mb-2 text-[14px] text-muted">{kicker}</div>}
+      <h2 className="text-[28px] font-semibold leading-[1.15] text-ink sm:text-[32px]">{title}</h2>
+      {sub && <p className="mt-3 text-[16px] text-muted">{sub}</p>}
     </div>
   )
 }
@@ -139,18 +145,18 @@ export function Btn({
 }: {
   children: ReactNode
   onClick?: () => void
-  variant?: 'primary' | 'ghost' | 'ai'
+  variant?: 'primary' | 'ghost'
   disabled?: boolean
   className?: string
 }) {
-  const base = 'min-h-12 rounded-xl px-5 py-3 text-[16px] font-semibold transition active:scale-[0.98] disabled:opacity-40 disabled:active:scale-100'
-  const styles = {
-    primary: 'bg-gradient-to-r from-amber-500 to-rose-400 text-zinc-950 shadow-lg shadow-amber-500/20',
-    ghost: 'border border-white/15 bg-white/5 text-zinc-100 hover:bg-white/10',
-    ai: 'border-2 border-dashed border-violet-400/60 bg-violet-500/10 text-violet-100 hover:bg-violet-500/20',
-  }
+  const base = 'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-medium transition active:scale-[0.99]'
+  const styles = disabled
+    ? 'bg-line text-faint'
+    : variant === 'primary'
+      ? 'bg-accent text-white'
+      : 'border border-line bg-white text-ink hover:bg-tag'
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={`${base} ${styles[variant]} ${className}`}>
+    <button type="button" onClick={onClick} disabled={disabled} className={`${base} ${styles} ${className}`}>
       {children}
     </button>
   )

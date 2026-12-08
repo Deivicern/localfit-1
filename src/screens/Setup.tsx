@@ -1,101 +1,108 @@
 import type { AppState, Update } from '../state'
 import { PRESETS } from '../data/presets'
 import type { SetupData } from '../types'
-import { Btn, ModelChip } from '../components/ui'
+import { Btn, Card, ModelChip } from '../components/ui'
 
 const FIELDS: { key: keyof SetupData; label: string; placeholder: string; long?: boolean }[] = [
-  { key: 'productName', label: 'Product / brand', placeholder: 'e.g. Starbucks' },
-  { key: 'description', label: 'Short description', placeholder: 'What is it, how is it sold at home?', long: true },
-  { key: 'homeCountry', label: 'Home country', placeholder: 'e.g. United States' },
-  { key: 'targetCountry', label: 'Target country', placeholder: 'e.g. Australia' },
-  { key: 'homePrice', label: 'Home price', placeholder: 'e.g. $3.50' },
-  { key: 'category', label: 'Category', placeholder: 'e.g. Coffee / café' },
+  { key: 'productName', label: 'Product or brand', placeholder: 'Starbucks' },
+  { key: 'description', label: 'Short description', placeholder: 'What it is and how it sells at home', long: true },
+  { key: 'homeCountry', label: 'Home country', placeholder: 'United States' },
+  { key: 'targetCountry', label: 'Target country', placeholder: 'Australia' },
+  { key: 'homePrice', label: 'Home price', placeholder: '$3.50' },
+  { key: 'category', label: 'Category', placeholder: 'Coffee and café' },
 ]
 
+const inputCls =
+  'w-full rounded-xl border border-line bg-white px-4 py-3 text-[16px] text-ink outline-none placeholder:text-faint focus:border-accent'
+
 export function Setup({ s, update, onNext }: { s: AppState; update: Update; onNext: () => void }) {
-  const ready = s.setup.productName.trim() && s.setup.targetCountry.trim()
+  const ready = !!(s.setup.productName.trim() && s.setup.targetCountry.trim())
   const load = (id: string) => {
     const p = PRESETS.find((x) => x.id === id)!
     update((st) => ({ ...st, setup: { ...p.setup }, presetId: p.id }))
   }
+  const [main, ...others] = PRESETS
   return (
-    <div className="space-y-6">
-      {/* Problem framing: user + fact */}
-      <section className="rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-900 to-zinc-950 p-5 sm:p-8">
-        <div className="mb-3 text-[13px] font-semibold uppercase tracking-widest text-amber-400">Pre-launch market-fit test kit</div>
-        <h1 className="text-[28px] font-extrabold leading-tight sm:text-5xl">
-          Don't launch a product <span className="grad-text">the new country doesn't want.</span>
-        </h1>
-        <p className="mt-4 text-[17px] text-zinc-300">
-          For the <b className="text-zinc-50">expansion manager at a brand about to enter a new country</b>: test cheaply whether your product fits local habits —
-          before you open at full scale.
+    <div className="space-y-8">
+      <section className="pt-2">
+        <h1 className="text-[32px] font-semibold leading-[1.1] text-ink sm:text-[40px]">Test the market before you open the stores.</h1>
+        <p className="mt-4 text-[17px] text-muted">
+          For expansion managers entering a new country. Check whether your product fits local habits, cheaply, before a full launch.
         </p>
-        <figure className="mt-5 rounded-2xl border border-rose-400/30 bg-rose-500/10 p-4">
-          <blockquote className="text-[16px] leading-snug text-rose-50">
-            <b>Starbucks entered Australia in 2000</b> and grew fast — but Australians had a strong café culture and found its coffee too sweet and too
-            expensive. <b>In 2008 it closed over 70% of its stores.</b>
-          </blockquote>
-          <figcaption className="mt-2 text-[13px] text-rose-200/80">Source: CNBC, July 2018</figcaption>
-        </figure>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <ModelChip model="frontier" label="Jagged frontier" why="AI is fast at local research but bad at judging fit — LocalFit splits the work: AI drafts, humans decide." />
-          <ModelChip model="rogers" label="Rogers · diffusion" why="Compatibility and trialability predict whether locals adopt a new product." />
-          <ModelChip model="fourps" label="4Ps · Position" why="Often the product is fine — the position (who it's for, what it means) must change per country." />
-          <ModelChip model="houde" label="Houde & Hill prototypes" why="Cheap prototypes test Role, Look & feel or Implementation — test the right question first." />
-          <ModelChip model="genz" label="Gen Z early signal" why="Young customers share a verdict online within days — faster than any company report." />
+      </section>
+
+      <Card>
+        <div className="text-[56px] font-semibold leading-none text-accent">70%</div>
+        <p className="mt-3 text-[17px] text-ink">of Starbucks’ Australian stores closed in 2008, eight years after entry.</p>
+        <p className="mt-2 text-[15px] text-muted">
+          Australians already had a strong café culture and found the coffee too sweet and too expensive. Nobody tested the fit before the full launch.
+        </p>
+        <p className="mt-3 text-[13px] text-faint">CNBC, July 2018</p>
+      </Card>
+
+      <section className="space-y-3">
+        <h2 className="text-[18px] font-semibold">How LocalFit works</h2>
+        <ol className="space-y-2 text-[16px] text-ink">
+          <li><span className="text-muted">1.</span> AI drafts the local research. You verify it.</li>
+          <li><span className="text-muted">2.</span> You score the fit on Rogers’ five adoption attributes.</li>
+          <li><span className="text-muted">3.</span> You pick a new local position and cheap prototypes to test it.</li>
+          <li><span className="text-muted">4.</span> You get a Go, Adapt or Don’t go yet verdict and a test plan.</li>
+        </ol>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <ModelChip label="Jagged frontier" why="AI is fast at desk research but uneven at judging local fit. LocalFit lets AI draft and makes the human decide." />
+          <ModelChip label="Rogers · Diffusion" why="Rogers: products spread when they fit local habits (compatibility) and are cheap to try (trialability)." />
+          <ModelChip label="4Ps · Position" why="Tidd and Bessant: innovation can change the product, process, position or paradigm. Entering a new country is often a position problem." />
+          <ModelChip label="Houde & Hill · Prototypes" why="A prototype tests the role in the customer’s life, the look and feel, or the implementation. Test the role first." />
+          <ModelChip label="Gen Z signal" why="Young customers try a new brand first and post a verdict within days, long before company reports notice." />
         </div>
       </section>
 
-      <section className="space-y-4">
-        <div>
-          <div className="mb-2 text-[15px] font-semibold text-zinc-300">Quick start — load a case:</div>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {PRESETS.map((p, i) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => load(p.id)}
-                className={`min-h-14 rounded-xl border px-4 py-3 text-left text-[16px] font-semibold transition active:scale-[0.98] ${
-                  s.presetId === p.id
-                    ? 'border-amber-400 bg-amber-500/15 text-amber-100'
-                    : i === 0
-                      ? 'border-amber-400/50 bg-amber-500/5 text-zinc-50 hover:bg-amber-500/10'
-                      : 'border-white/15 bg-white/5 text-zinc-100 hover:bg-white/10'
-                }`}
-              >
-                {i === 0 ? '▶ Load demo: ' : ''}
+      <section className="space-y-3">
+        <Btn onClick={() => load(main.id)} className="w-full" variant={s.presetId === main.id ? 'ghost' : 'primary'}>
+          {s.presetId === main.id ? 'Starbucks Australia case loaded' : 'Try the Starbucks Australia case'}
+        </Btn>
+        {others.length > 0 && (
+          <div className="grid gap-2 sm:grid-cols-2">
+            {others.map((p) => (
+              <Btn key={p.id} variant="ghost" onClick={() => load(p.id)} className={s.presetId === p.id ? 'border-accent text-accent' : ''}>
                 {p.label}
-              </button>
+              </Btn>
             ))}
           </div>
-        </div>
+        )}
+        <p className="text-[14px] text-muted">Or describe your own product below.</p>
+      </section>
 
+      <section className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           {FIELDS.map((f) => (
             <label key={f.key} className={`block ${f.long ? 'sm:col-span-2' : ''}`}>
-              <span className="mb-1.5 block text-[15px] font-medium text-zinc-300">{f.label}</span>
+              <span className="mb-1.5 block text-[15px] font-medium text-ink">{f.label}</span>
               {f.long ? (
                 <textarea
                   rows={3}
                   value={s.setup[f.key]}
                   placeholder={f.placeholder}
                   onChange={(e) => update((st) => ({ ...st, setup: { ...st.setup, [f.key]: e.target.value } }))}
-                  className="w-full rounded-xl border border-white/15 bg-zinc-900 px-4 py-3 text-[16px] text-zinc-50 outline-none placeholder:text-zinc-500 focus:border-amber-400"
+                  className={inputCls}
                 />
               ) : (
                 <input
                   value={s.setup[f.key]}
                   placeholder={f.placeholder}
                   onChange={(e) => update((st) => ({ ...st, setup: { ...st.setup, [f.key]: e.target.value } }))}
-                  className="min-h-12 w-full rounded-xl border border-white/15 bg-zinc-900 px-4 py-3 text-[16px] text-zinc-50 outline-none placeholder:text-zinc-500 focus:border-amber-400"
+                  className={`min-h-12 ${inputCls}`}
                 />
               )}
             </label>
           ))}
         </div>
-        <Btn onClick={onNext} disabled={!ready} className="w-full sm:w-auto">
-          {ready ? 'Run local research →' : 'Enter a product and target country'}
-        </Btn>
+        <div>
+          <Btn onClick={onNext} disabled={!ready} className="w-full">
+            Continue
+          </Btn>
+          {!ready && <p className="mt-2 text-[14px] text-muted">Add a product and target country.</p>}
+        </div>
       </section>
     </div>
   )
