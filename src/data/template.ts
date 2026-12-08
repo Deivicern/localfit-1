@@ -56,7 +56,7 @@ export function templateKit(s: SetupData): Kit {
     ],
     personas: [
       { name: 'Alex', age: 19, city: to, platform: 'TikTok', post: `ok ${p} just landed here. tried it once, curious but the price is a lot for a student`, emoji: '😐', sentiment: 0 },
-      { name: 'Sam', age: 22, city: to, platform: 'Instagram', post: `Love that ${p} is finally here, been seeing it on ${home} TikTok for ages 🔥`, emoji: '😍', sentiment: 2 },
+      { name: 'Sam', age: 22, city: to, platform: 'Instagram', post: `Love that ${p} is finally here, been seeing it on ${home} TikTok for ages`, emoji: '😍', sentiment: 2 },
       { name: 'Noa', age: 20, city: to, platform: 'X', post: `why does it taste different from what I expected? feels made for ${home}, not for us`, emoji: '😕', sentiment: -1 },
       { name: 'Kai', age: 24, city: to, platform: 'Instagram', post: `honestly our local brand does this better and cheaper. pass.`, emoji: '😬', sentiment: -2 },
       { name: 'Lea', age: 18, city: to, platform: 'TikTok', post: `the packaging is cute, would try a small size first`, emoji: '🙂', sentiment: 1 },
