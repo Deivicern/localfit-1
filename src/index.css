@@ -42,7 +42,7 @@ body {
   margin: 0;
   min-height: 100dvh;
   background: #f3ece7;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .card {
@@ -83,10 +83,12 @@ input[type="range"].lf-range::-moz-range-thumb { width: 22px; height: 22px; bord
 
 /* Colour fields behind the glass (static) */
 .blobs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.blobs span { position: absolute; border-radius: 50%; filter: blur(80px); }
-.blobs .b1 { width: 520px; height: 520px; left: -160px; top: -140px; background: rgba(122, 31, 61, 0.18); }
-.blobs .b2 { width: 560px; height: 560px; right: -200px; top: 34%; background: rgba(201, 138, 155, 0.22); }
-.blobs .b3 { width: 480px; height: 480px; left: -140px; bottom: -160px; background: rgba(216, 180, 138, 0.2); }
+.blobs span { position: absolute; border-radius: 50%; will-change: transform; }
+.blobs .b1 { width: 760px; height: 760px; left: -280px; top: -260px; background: radial-gradient(closest-side, rgba(122, 31, 61, 0.18), rgba(122, 31, 61, 0)); }
+.blobs .b2 { width: 800px; height: 800px; right: -320px; top: 28%; background: radial-gradient(closest-side, rgba(201, 138, 155, 0.22), rgba(201, 138, 155, 0)); }
+.blobs .b3 { width: 720px; height: 720px; left: -260px; bottom: -280px; background: radial-gradient(closest-side, rgba(216, 180, 138, 0.2), rgba(216, 180, 138, 0)); }
+/* Desktop glass sidebar: own layer, capped height, lighter blur */
+.glass.sidebar-glass { height: calc(100dvh - 32px); overflow-y: auto; transform: translateZ(0); will-change: transform; contain: layout paint; -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); }
 
 /* Liquid glass: floating chrome only */
 .glass:where(:not(.fixed, .absolute, .sticky)) { position: relative; }
@@ -158,7 +160,7 @@ button:not(:disabled):active { transform: scale(0.98); }
   outline: 2px solid rgba(122, 31, 61, 0.3);
   outline-offset: 2px;
 }
-.step-in { animation: stepIn 200ms ease-out both; }
+.step-in { animation: stepIn 200ms ease-out backwards; }
 @keyframes stepIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .ring-in { animation: ringIn 500ms ease-out both; }
 @keyframes ringIn { from { stroke-dashoffset: var(--c); } }
@@ -214,7 +216,7 @@ button:not(:disabled):active { transform: scale(0.98); }
 @keyframes intro-drip { 0% { transform: translateY(-100%); } 100% { transform: translateY(230%); } }
 @keyframes intro-grain { 0%, 100% { transform: translate(0,0); } 20% { transform: translate(-6%,4%); } 40% { transform: translate(5%,-7%); } 60% { transform: translate(-3%,8%); } 80% { transform: translate(7%,2%); } }
 /* App rises out of blur after the intro */
-.app-reveal { animation: appReveal 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.app-reveal { animation: appReveal 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes appReveal { from { opacity: 0; filter: blur(14px); transform: scale(1.02); } to { opacity: 1; filter: none; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .intro-letter { opacity: 1; transform: none; filter: none; animation: none; }
@@ -227,9 +229,9 @@ button:not(:disabled):active { transform: scale(0.98); }
 
 /* ---------- Motion system ---------- */
 html { overflow-x: clip; }
-.step-in { animation: stepBlur 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.step-in { animation: stepBlur 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes stepBlur { from { opacity: 0; filter: blur(10px); transform: translateY(8px); } to { opacity: 1; filter: none; transform: none; } }
-.step-in > * > * { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.step-in > * > * { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .step-in > * > *:nth-child(2) { animation-delay: 50ms; }
 .step-in > * > *:nth-child(3) { animation-delay: 100ms; }
 .step-in > * > *:nth-child(4) { animation-delay: 150ms; }
@@ -277,10 +279,12 @@ body.lens [data-model] { animation: lensIn 420ms cubic-bezier(0.22, 1, 0.36, 1) 
 body.lens [data-model]::after { animation: tagPop 360ms cubic-bezier(0.34, 1.5, 0.64, 1) 120ms both; }
 @keyframes tagPop { from { opacity: 0; transform: translateY(4px) scale(0.9); } }
 /* Living colour fields */
-.blobs span { animation: blobDrift 60s ease-in-out infinite alternate; }
-.blobs .b2 { animation-delay: -20s; }
-.blobs .b3 { animation-delay: -40s; }
-@keyframes blobDrift { 0% { translate: 0 0; } 50% { translate: 60px 40px; } 100% { translate: -40px 70px; } }
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .blobs span { animation: blobDrift 90s ease-in-out infinite alternate; }
+  .blobs .b2 { animation-delay: -30s; }
+  .blobs .b3 { animation-delay: -60s; }
+}
+@keyframes blobDrift { 0% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(60px, 40px, 0); } 100% { transform: translate3d(-40px, 70px, 0); } }
 @media (prefers-reduced-motion: reduce) {
   .hero { transform: none !important; }
   .hero::after, .verdict-word, .stamp, .stamp::after, .vf-corner, .spring-up, .blobs span, body.lens [data-model], body.lens [data-model]::after { animation: none !important; }

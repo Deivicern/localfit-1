@@ -110,6 +110,7 @@ Later: rename to **Landfall** with a new mark and a cinematic opening screen (`3
 | Simulated Gen Z persona posts were full of emoji, which clashed with the calm design and looked fake. | Reviewing the Research screen by hand | Removed emoji from the post copy (`d67cb4d`). |
 | The step to create the GitHub repo was blocked by a permission check in Claude Code. | The tool refused the command | Approved the repo creation by hand, then pushed. |
 | Interface copy had hype words and em-dashes ("revolutionary", "unlock"). | Reading every screen | Rewrote copy in plain words; each warning starts with the model's name and says what to do next. |
+| Glass sidebar scrolled away and lagged because an animation left filter/transform on its parent; moved fixed layers out and replaced filter-blur blobs with gradients. | Measured on the live site at 1440x900 (sidebar top -509px after scrolling 600px) | Animated only `<main>`, animations no longer leave filter/transform behind, blobs are radial gradients, sidebar is capped to the viewport; also fixed the mobile sticky bar (body `overflow-x: hidden` → `clip`). |
 
 ## 4. Where the user sees each course model
 

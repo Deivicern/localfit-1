@@ -169,7 +169,7 @@ export default function App() {
         onSkip={endIntro}
       />
     )}
-    <div className={`min-h-dvh pb-36 ${revealed ? 'app-reveal' : ''}`} aria-hidden={intro || undefined}>
+    <div className="min-h-dvh pb-36" aria-hidden={intro || undefined}>
       <div className="blobs" aria-hidden>
         <span className="b1" />
         <span className="b2" />
@@ -181,7 +181,7 @@ export default function App() {
       </div>
       <Sidebar s={s} onStep={goStep} />
 
-      <main className="mx-auto max-w-6xl px-4 pt-5 lg:ml-[292px] lg:px-8 lg:pt-8">
+      <main className={`mx-auto max-w-6xl px-4 pt-5 lg:ml-[292px] lg:px-8 lg:pt-8 ${revealed ? 'app-reveal' : ''}`}>
         {s.step > 0 && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 lg:mb-6">
             <div className="flex min-w-0 items-center gap-3">
@@ -279,7 +279,7 @@ export default function App() {
       )}
 
       {demo && (
-        <div className="glass fixed bottom-6 left-6 z-40 hidden !rounded-full px-4 py-2 text-[12px] font-medium text-ink xl:block">
+        <div className="glass fixed bottom-6 right-6 z-40 hidden !rounded-full px-4 py-2 text-[12px] font-medium text-ink xl:block">
           ← → to navigate · L for Model lens · P for passport
         </div>
       )}

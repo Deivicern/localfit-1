@@ -101,7 +101,7 @@ export function Sidebar({ s, onStep }: { s: AppState; onStep: (i: number) => voi
   const ids = draftIds(s)
   const verified = ids.filter((i) => s.verified[i]).length
   return (
-    <aside className="glass fixed bottom-4 left-4 top-4 z-30 hidden w-[260px] flex-col p-4 lg:flex">
+    <aside className="glass sidebar-glass fixed bottom-4 left-4 top-4 z-30 hidden w-[260px] flex-col p-4 lg:flex">
       <div className="flex items-center gap-2 px-2 pt-1 text-[18px] font-semibold">
         <Mark /> <Wordmark className="text-[20px]" />
       </div>
