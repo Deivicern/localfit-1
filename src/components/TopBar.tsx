@@ -32,7 +32,7 @@ export function Mark({ size = 28 }: { size?: number }) {
 
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
-    <span className={`tracking-[-0.05em] ${className}`}>
+    <span data-wordmark className={`tracking-[-0.05em] ${className}`}>
       Land<span className="serif tracking-normal">fall</span>
     </span>
   )

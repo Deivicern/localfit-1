@@ -3,14 +3,39 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 const WORD = 'Landfall'
 
 /** Cinematic opening screen. Technique adapted from the author's own NODD intro. */
-export function Intro({ onSkip }: { onSkip: () => void }) {
+export function Intro({ onSkip, onStart }: { onSkip: () => void; onStart?: () => void }) {
   const ref = useRef<HTMLElement>(null)
+  const wordRef = useRef<HTMLHeadingElement>(null)
+  const leavingRef = useRef(false)
   const [leaving, setLeaving] = useState(false)
   const leave = (then: () => void) => {
-    if (leaving) return
-    setLeaving(true)
+    if (leavingRef.current) return
+    leavingRef.current = true
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    window.setTimeout(then, reduced ? 0 : 520)
+    // Shared-element move (FLIP): fly the big wordmark onto the small one in the sidebar / top bar.
+    const word = wordRef.current
+    const target = [...document.querySelectorAll<HTMLElement>('[data-wordmark]')].find((e) => e.getBoundingClientRect().width > 0)
+    const letters = word?.querySelectorAll<HTMLElement>('.intro-letter')
+    if (!reduced && word && target && letters?.length) {
+      const h = word.getBoundingClientRect()
+      const f = letters[0].getBoundingClientRect(), l = letters[letters.length - 1].getBoundingClientRect()
+      const a = { left: f.left, top: f.top, w: l.right - f.left, h: f.height }
+      const b = target.getBoundingClientRect()
+      const k = b.width / a.w
+      const dx = b.left - a.left
+      const dy = b.top + b.height / 2 - (a.top + (a.h * k) / 2)
+      word.style.transformOrigin = `${a.left - h.left}px ${a.top - h.top}px`
+      word.style.willChange = 'transform'
+      word.style.transition = 'transform 900ms cubic-bezier(0.22, 1, 0.36, 1)'
+      document.body.classList.add('wm-flying')
+      requestAnimationFrame(() => { word.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${k.toFixed(4)})` })
+    }
+    onStart?.()
+    setLeaving(true)
+    window.setTimeout(() => {
+      document.body.classList.remove('wm-flying')
+      then()
+    }, reduced ? 200 : 900)
   }
   const skipRef = useRef(() => leave(onSkip))
   skipRef.current = () => leave(onSkip)
@@ -60,7 +85,7 @@ export function Intro({ onSkip }: { onSkip: () => void }) {
         <div aria-hidden className="intro-glow" />
         <div aria-hidden className="intro-glow intro-glow--warm" />
         <div className="intro-content">
-          <h1 className="intro-word" aria-label={WORD}>
+          <h1 ref={wordRef} className="intro-word" aria-label={WORD}>
             {WORD.split('').map((ch, i) => (
               <span key={i} aria-hidden className={`intro-letter ${i >= 4 ? 'serif' : ''}`} style={{ '--i': i } as CSSProperties}>
                 {ch}

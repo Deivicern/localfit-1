@@ -183,7 +183,17 @@ button:not(:disabled):active { transform: scale(0.98); }
 
 /* ---------- Opening screen (technique from the NODD intro) ---------- */
 .intro { --mx: 50%; --my: 46%; --ease: cubic-bezier(0.22, 1, 0.36, 1); position: fixed; inset: 0; z-index: 100; height: 100svh; overflow: hidden; background: #140a0e; color: #fff; isolation: isolate; transition: opacity 520ms var(--ease), filter 520ms var(--ease), transform 520ms var(--ease); }
-.intro.is-leaving { opacity: 0; filter: blur(12px); transform: scale(0.92); pointer-events: none; }
+.intro.is-leaving { background-color: transparent; pointer-events: none; transition: background-color 900ms var(--ease); }
+.intro.is-leaving .intro-glow, .intro.is-leaving .intro-grain, .intro.is-leaving .intro-vignette, .intro.is-leaving .intro-line, .intro.is-leaving .intro-spark { animation: introOut 900ms var(--ease) forwards; }
+.intro.is-leaving .intro-tag, .intro.is-leaving .intro-scroll { animation: introOut 250ms ease-out forwards; }
+.intro.is-leaving .intro-letter { animation: wmInk 900ms var(--ease) forwards; opacity: 1; filter: none; transform: none; background: none; }
+@keyframes wmInk { from { color: rgba(255,255,255,.95); } to { color: #1a1416; } }
+@keyframes introOut { to { opacity: 0; scale: 1.04; } }
+body.wm-flying [data-wordmark] { opacity: 0; }
+/* App underneath the intro: hidden until enter, then rises out of the blur (fill backwards: nothing stays behind) */
+.app-under { opacity: 0; }
+.app-enter { animation: appEnter 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards; transform-origin: 50% 50vh; --d0: 300ms; }
+@keyframes appEnter { from { opacity: 0; transform: scale(0.985); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
 .intro-stage { position: absolute; inset: 0; display: grid; place-items: center; }
 .intro-spark { position: absolute; left: 50%; top: 46%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #ffe9d6; box-shadow: 0 0 18px 6px rgba(255, 214, 170, 0.7); animation: spark 900ms var(--ease) both; }
 @keyframes spark { 0% { opacity: 0; transform: scale(0.2); } 30% { opacity: 1; transform: scale(1.6); } 60% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(8); } }
@@ -231,12 +241,12 @@ button:not(:disabled):active { transform: scale(0.98); }
 html { overflow-x: clip; }
 .step-in { animation: stepBlur 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes stepBlur { from { opacity: 0; filter: blur(10px); transform: translateY(8px); } to { opacity: 1; filter: none; transform: none; } }
-.step-in > * > * { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.step-in > * > *:nth-child(2) { animation-delay: 50ms; }
-.step-in > * > *:nth-child(3) { animation-delay: 100ms; }
-.step-in > * > *:nth-child(4) { animation-delay: 150ms; }
-.step-in > * > *:nth-child(5) { animation-delay: 200ms; }
-.step-in > * > *:nth-child(n+6) { animation-delay: 250ms; }
+.step-in > * > * { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: var(--d0, 0ms); }
+.step-in > * > *:nth-child(2) { animation-delay: calc(var(--d0, 0ms) + 50ms); }
+.step-in > * > *:nth-child(3) { animation-delay: calc(var(--d0, 0ms) + 100ms); }
+.step-in > * > *:nth-child(4) { animation-delay: calc(var(--d0, 0ms) + 150ms); }
+.step-in > * > *:nth-child(5) { animation-delay: calc(var(--d0, 0ms) + 200ms); }
+.step-in > * > *:nth-child(n+6) { animation-delay: calc(var(--d0, 0ms) + 250ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .bar-in, .grow-x { animation: barGrow 620ms cubic-bezier(0.34, 1.4, 0.64, 1) both; transform-origin: left; }
 @keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -293,3 +303,11 @@ body.lens [data-model]::after { animation: tagPop 360ms cubic-bezier(0.34, 1.5, 
 .radar-in { transform-box: view-box; transform-origin: 200px 172px; animation: radarIn 700ms cubic-bezier(0.34, 1.4, 0.64, 1) 150ms both; }
 @keyframes radarIn { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .radar-in { animation: none; } }
+
+/* Reduced motion: intro → app is a plain 200ms crossfade */
+@media (prefers-reduced-motion: reduce) {
+  .intro.is-leaving { opacity: 0; transition: opacity 200ms linear; }
+  .intro.is-leaving * { animation: none !important; }
+  .app-enter { animation: appFade 200ms linear backwards; }
+}
+@keyframes appFade { from { opacity: 0; } }

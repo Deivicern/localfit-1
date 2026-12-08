@@ -73,11 +73,10 @@ export default function App() {
     if (new URLSearchParams(window.location.search).get('demo') === '1') return true
     try { return sessionStorage.getItem('lf-intro') !== '1' } catch { return true }
   })
-  const [revealed, setRevealed] = useState(false)
+  const [entering, setEntering] = useState(false)
   const endIntro = () => {
     try { sessionStorage.setItem('lf-intro', '1') } catch { /* private mode */ }
     setIntro(false)
-    setRevealed(true)
   }
 
   // Desktop pointer effects: hero tilt (max 4deg) and magnetic primary buttons
@@ -165,23 +164,21 @@ export default function App() {
   return (
     <>
     {intro && (
-      <Intro
-        onSkip={endIntro}
-      />
+      <Intro onSkip={endIntro} onStart={() => setEntering(true)} />
     )}
-    <div className="min-h-dvh pb-36" aria-hidden={intro || undefined}>
-      <div className="blobs" aria-hidden>
-        <span className="b1" />
-        <span className="b2" />
-        <span className="b3" />
-      </div>
+    <div className="blobs" aria-hidden>
+      <span className="b1" />
+      <span className="b2" />
+      <span className="b3" />
+    </div>
+    <div className={`min-h-dvh pb-36 ${intro ? (entering ? 'app-enter' : 'app-under') : ''}`} aria-hidden={(intro && !entering) || undefined}>
       <TopBar s={s} onStep={goStep} onModels={() => setModels(true)} lens={lens} onLens={() => setLens((l) => !l)} />
       <div className={`fixed right-6 top-5 z-40 hidden ${s.step === 0 ? 'lg:block' : ''}`}>
         <LensToggle on={lens} onToggle={() => setLens((l) => !l)} className="!min-h-10 px-4" />
       </div>
       <Sidebar s={s} onStep={goStep} />
 
-      <main className={`mx-auto max-w-6xl px-4 pt-5 lg:ml-[292px] lg:px-8 lg:pt-8 ${revealed ? 'app-reveal' : ''}`}>
+      <main className={`mx-auto max-w-6xl px-4 pt-5 lg:ml-[292px] lg:px-8 lg:pt-8`}>
         {s.step > 0 && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 lg:mb-6">
             <div className="flex min-w-0 items-center gap-3">
@@ -214,7 +211,7 @@ export default function App() {
             ))}
           </div>
         )}
-        <div key={s.step} className="step-in">
+        <div key={`${s.step}-${entering ? 1 : 0}`} className="step-in">
           {s.step === 0 && <Setup s={s} update={update} onNext={() => runResearch()} onScan={() => setScan(true)} />}
           {s.step === 1 && (loading ? <ResearchSkeleton /> : <Research s={s} update={update} toast={toast} />)}
           {s.step === 2 && <Fit s={s} update={update} />}

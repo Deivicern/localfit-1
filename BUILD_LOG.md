@@ -129,3 +129,4 @@ Later: rename to **Landfall** with a new mark and a cinematic opening screen (`3
 - Radar draw-in (polygon grows from the centre), step blur transitions with staggered cards, odometer number roll, sparkline and donut draw-in.
 - Desktop pointer effects (hero tilt, magnetic primary buttons), springy sidebar pill, verdict stamp on the passport, scan flash + viewfinder corners + haptic tick.
 - Opening screen simplified: no buttons or extra lines, only light point, glow, wordmark with sheen, hairline, tagline, grain and a Scroll/Tap cue. Enter by scroll, tap/click, Enter/Space/→, or automatically after 4.5s; the choices (Scan a product, case picker) live on the Setup screen.
+- Intro → app: one continuous shared-element transition (900ms: the big wordmark flies onto the sidebar/top-bar logo while the intro background fades and the already-mounted app rises out of the blur; reduced motion gets a 200ms crossfade).
