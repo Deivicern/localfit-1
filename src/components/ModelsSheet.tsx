@@ -63,7 +63,7 @@ export function ModelsSheet({ open, onClose, s, onGo }: { open: boolean; onClose
         aria-label="Course models in this app"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-[22px] font-semibold">Course models in LocalFit</h2>
+          <h2 className="text-[22px] font-semibold">Course models in Landfall</h2>
           <button type="button" onClick={onClose} className="glass-pill grid h-10 w-10 place-items-center text-ink" aria-label="Close">
             <X size={18} strokeWidth={1.5} />
           </button>

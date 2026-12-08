@@ -20,8 +20,22 @@ export function CaseAvatar({ s, size = 36 }: { s: AppState; size?: number }) {
   return <Avatar text={i >= 0 ? AV[i] : initials(s.setup.productName || 'New case') || 'LF'} i={i >= 0 ? i : 3} size={size} />
 }
 
-function Mark() {
-  return <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-accent" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-bg" /></span>
+export function Mark({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden className="shrink-0">
+      <rect width="32" height="32" rx="9" fill="#7A1F3D" />
+      <circle cx="16" cy="14" r="3.6" fill="#fff" />
+      <path d="M7 20.5h18" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+export function Wordmark({ className = '' }: { className?: string }) {
+  return (
+    <span className={`tracking-[-0.05em] ${className}`}>
+      Land<span className="serif tracking-normal">fall</span>
+    </span>
+  )
 }
 
 const reachableFn = (s: AppState) => (i: number) => i <= s.maxStep && !(i === 4 && judgedCount(s) < 5)
@@ -47,7 +61,7 @@ export function TopBar({ s, onStep, onModels, lens, onLens }: { s: AppState; onS
       <div className="glass px-4 pb-2 pt-3">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-2 text-[17px] font-semibold text-ink">
-            <Mark /> LocalFit
+            <Mark /> <Wordmark className="text-[20px]" />
           </span>
           <span className="ml-auto flex items-center gap-2">
             <LensToggle on={lens} onToggle={onLens} />
@@ -89,7 +103,7 @@ export function Sidebar({ s, onStep }: { s: AppState; onStep: (i: number) => voi
   return (
     <aside className="glass fixed bottom-4 left-4 top-4 z-30 hidden w-[260px] flex-col p-4 lg:flex">
       <div className="flex items-center gap-2 px-2 pt-1 text-[18px] font-semibold">
-        <Mark /> LocalFit
+        <Mark /> <Wordmark className="text-[20px]" />
       </div>
       <nav className="mt-6" aria-label="Steps">
         <div className="px-2 pb-2 text-[13px] text-muted">Steps</div>

@@ -10,6 +10,7 @@ import { Sheet } from './components/ui'
 import { ModelsSheet } from './components/ModelsSheet'
 import { Warning, Btn } from './components/ui'
 import { CaseAvatar } from './components/TopBar'
+import { Intro } from './components/Intro'
 import { warnings, WARN_STEP } from './lib/warnings'
 import { Setup } from './screens/Setup'
 import { Research } from './screens/Research'
@@ -68,6 +69,17 @@ export default function App() {
     return () => window.clearTimeout(t)
   }, [loading])
 
+  const [intro, setIntro] = useState(() => {
+    if (new URLSearchParams(window.location.search).get('demo') === '1') return true
+    try { return sessionStorage.getItem('lf-intro') !== '1' } catch { return true }
+  })
+  const [revealed, setRevealed] = useState(false)
+  const endIntro = () => {
+    try { sessionStorage.setItem('lf-intro', '1') } catch { /* private mode */ }
+    setIntro(false)
+    setRevealed(true)
+  }
+
   // Presentation mode: ?demo=1 loads the Starbucks case, ready to present.
   const demo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === '1'
   useEffect(() => {
@@ -101,6 +113,7 @@ export default function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
+      if (document.querySelector('.intro')) return
       if (e.metaKey || e.ctrlKey || e.altKey || t.closest('input, textarea, select, [contenteditable]')) return
       const { s: st, next: nx, runResearch: rr } = keyRef.current
       if (e.key === 'ArrowRight') {
@@ -119,7 +132,18 @@ export default function App() {
   }, [goStep])
 
   return (
-    <div className="min-h-dvh pb-36">
+    <>
+    {intro && (
+      <Intro
+        onSkip={endIntro}
+        onScan={() => { endIntro(); setScan(true) }}
+        onCase={() => {
+          endIntro()
+          setS({ ...initialState, setup: { ...PRESETS[0].setup }, presetId: PRESETS[0].id })
+        }}
+      />
+    )}
+    <div className={`min-h-dvh pb-36 ${revealed ? 'app-reveal' : ''}`} aria-hidden={intro || undefined}>
       <div className="blobs" aria-hidden>
         <span className="b1" />
         <span className="b2" />
@@ -172,7 +196,7 @@ export default function App() {
           {s.step === 4 && <Verdict s={s} toast={toast} onRestart={restart} />}
         </div>
         <footer className="mt-12 border-t border-ink/10 pt-4 text-[13px] text-muted">
-          LocalFit · MNG304 hackathon prototype. Research content is demo data prepared with Claude. Verify before use.
+          Landfall · MNG304 hackathon prototype. Research content is demo data prepared with Claude. Verify before use.
         </footer>
       </main>
 
@@ -221,7 +245,7 @@ export default function App() {
             return (
               <>
                 <p>{m.why}</p>
-                <p className="mt-3 text-muted">What it changes in LocalFit: {m.how}</p>
+                <p className="mt-3 text-muted">What it changes in Landfall: {m.how}</p>
               </>
             )
           })()}
@@ -262,6 +286,7 @@ export default function App() {
         }}
       />
     </div>
+    </>
   )
 }
 

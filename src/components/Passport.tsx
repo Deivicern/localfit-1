@@ -26,7 +26,7 @@ export function Passport({ s, toast }: { s: AppState; toast: (m: string) => void
   const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
   const summary = [
-    `LocalFit Launch Passport · ${date}`,
+    `Landfall Launch Passport · ${date}`,
     `${s.setup.productName}: ${from} → ${to}`,
     `Verdict: ${WORD[r.verdict]} · Readiness ${r.readiness}%`,
     `Compatibility ${sc.compatibility}/10 · Trialability ${sc.trialability}/10`,
@@ -54,7 +54,7 @@ export function Passport({ s, toast }: { s: AppState; toast: (m: string) => void
       <div ref={ref} className="hero overflow-hidden !rounded-[24px] p-0 text-white">
         <div className="flex flex-col @lg:flex-row">
           <div className="flex-1 p-5 @lg:p-6">
-            <div className="text-[13px] text-white/75">LocalFit Launch Passport</div>
+            <div className="text-[13px] text-white/75">Landfall Launch Passport</div>
             <div className="mt-1 text-[18px] font-semibold">{s.setup.productName}</div>
             <div className="mt-4 flex items-center gap-3 text-[44px] font-semibold leading-none tabular-nums">
               <span>{from}</span>

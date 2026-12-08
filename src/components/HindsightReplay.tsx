@@ -50,7 +50,7 @@ export function HindsightReplay({ s }: { s: AppState }) {
   return (
     <Card model="Rogers · Hindsight replay">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[18px] font-semibold">What if Starbucks had used LocalFit in 1999?</h3>
+        <h3 className="text-[18px] font-semibold">What if Starbucks had used Landfall in 1999?</h3>
         <ModelChip label="Rogers · Compatibility in hindsight" why="Starbucks scaled before testing compatibility with Australian café culture. A cheap Role test in 1999 would have shown the gap before most stores opened." />
       </div>
       <p className="text-[13px] text-muted">Store count, approximate, for illustration. Source of the closure fact: CNBC, Jul 2018.</p>
@@ -103,7 +103,7 @@ export function HindsightReplay({ s }: { s: AppState }) {
           </ol>
         </div>
         <div>
-          <div className="mb-2 text-[13px] font-medium text-muted">With LocalFit</div>
+          <div className="mb-2 text-[13px] font-medium text-muted">With Landfall</div>
           <ol className="space-y-2">
             {WITH_LF.map((m, n) => (
               <li key={n} className={`border-l-2 pl-3 text-[14px] transition-colors ${n === lNow ? 'border-accent font-medium text-ink' : m.at <= i ? 'border-line text-ink' : 'border-line text-faint'}`}>
@@ -117,7 +117,7 @@ export function HindsightReplay({ s }: { s: AppState }) {
       {i === POINTS.length - 1 && (
         <div className="hero fade-in mt-5 p-4">
           <div className="glass-dark rounded-2xl px-4 py-3 text-center text-[15px] font-medium">
-            LocalFit verdict in 1999: ADAPT · cost of test ≈ €4k · stores avoided closing: about 60
+            Landfall verdict in 1999: ADAPT · cost of test ≈ €4k · stores avoided closing: about 60
           </div>
         </div>
       )}

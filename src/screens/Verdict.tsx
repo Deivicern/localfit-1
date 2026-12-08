@@ -33,7 +33,7 @@ export function planText(s: AppState): string {
   const pos = s.kit?.positions.find((p) => p.id === s.positionId)
   const t = planTotals(s)
   return [
-    `LocalFit test plan: ${s.setup.productName}, ${s.setup.homeCountry || 'home'} to ${s.setup.targetCountry}`,
+    `Landfall test plan: ${s.setup.productName}, ${s.setup.homeCountry || 'home'} to ${s.setup.targetCountry}`,
     `Verdict: ${VERDICT[r.verdict].word}. Readiness ${r.readiness}/100${r.capped ? ' (capped: compatibility below 4)' : ''}`,
     `Rogers scores (human): ${ATTRS.map((k) => `${ATTR_LABEL[k]} ${sc[k]}`).join(', ')}`,
     `Position (4Ps): ${pos?.title ?? '-'}`,

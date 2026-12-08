@@ -29,7 +29,7 @@ export function Setup({ s, update, onNext, onScan }: { s: AppState; update: Upda
         <section className="hero p-6 lg:col-span-7 lg:p-8">
           <p className="text-[14px] text-white/75">Pre-launch market-fit test kit</p>
           <h1 className="mt-3 text-[34px] font-semibold leading-[1.05] lg:text-[48px]">
-            Test before you <span className="serif">open</span>.
+            Test before you <span className="serif">land</span>.
           </h1>
           <p className="mt-4 max-w-md text-[17px] text-white/85">
             For expansion managers entering a new country. Check whether your product fits local habits, cheaply, before a full launch.
@@ -43,7 +43,7 @@ export function Setup({ s, update, onNext, onScan }: { s: AppState; update: Upda
             <span className="grid h-11 w-11 place-items-center rounded-full bg-accent text-white"><ScanBarcode size={20} strokeWidth={1.5} /></span>
             <span>
               <span className="block text-[17px] font-semibold leading-tight">Scan a product</span>
-              <span className="block text-[13px] text-muted">Point the camera at a barcode. LocalFit does the rest.</span>
+              <span className="block text-[13px] text-muted">Point the camera at a barcode. Landfall does the rest.</span>
             </span>
           </button>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -90,7 +90,7 @@ export function Setup({ s, update, onNext, onScan }: { s: AppState; update: Upda
       </Card>
 
       <section className="space-y-3">
-        <h2 className="text-[18px] font-semibold">How LocalFit works</h2>
+        <h2 className="text-[18px] font-semibold">How Landfall works</h2>
         <ol className="grid gap-2 text-[15px] text-ink md:grid-cols-4">
           {[
             'AI drafts the local research. You verify it.',
@@ -102,7 +102,7 @@ export function Setup({ s, update, onNext, onScan }: { s: AppState; update: Upda
           ))}
         </ol>
         <div className="flex flex-wrap gap-2 pt-1">
-          <ModelChip label="Jagged frontier" why="AI is fast at desk research but uneven at judging local fit. LocalFit lets AI draft and makes the human decide." />
+          <ModelChip label="Jagged frontier" why="AI is fast at desk research but uneven at judging local fit. Landfall lets AI draft and makes the human decide." />
           <ModelChip label="Rogers · Diffusion" why="Rogers: products spread when they fit local habits (compatibility) and are cheap to try (trialability)." />
           <ModelChip label="4Ps · Position" why="Tidd and Bessant: innovation can change the product, process, position or paradigm. Entering a new country is often a position problem." />
           <ModelChip label="Houde & Hill · Prototypes" why="A prototype tests the role in the customer’s life, the look and feel, or the implementation. Test the role first." />

@@ -189,6 +189,6 @@ export const starbucksAustralia: Preset = {
       observability: 'Negative word of mouth spreads as fast as the branded cups, bad verdicts go viral in days.',
     },
     hindsight:
-      'If Starbucks had run LocalFit in 1999: Compatibility ≈ 2/10 → verdict ADAPT, not GO. A €3k university pop-up test would have shown within a week that sweet drinks + premium price fail, before 80+ stores opened. In 2008 Starbucks closed over 70% of its Australian stores (CNBC, Jul 2018).',
+      'If Starbucks had run Landfall in 1999: Compatibility ≈ 2/10 → verdict ADAPT, not GO. A €3k university pop-up test would have shown within a week that sweet drinks + premium price fail, before 80+ stores opened. In 2008 Starbucks closed over 70% of its Australian stores (CNBC, Jul 2018).',
   },
 }
