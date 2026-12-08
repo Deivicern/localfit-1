@@ -1,4 +1,5 @@
 import type { Kit, SetupData } from '../types'
+import { CULTURE_NOTE, FAMILY_AI, HABIT, TASTE, cultureOf } from './families'
 
 /** Generic content generator for custom input (no API, all built in). */
 export function templateKit(s: SetupData): Kit {
@@ -7,11 +8,16 @@ export function templateKit(s: SetupData): Kit {
   const to = s.targetCountry.trim() || 'the target country'
   const cat = s.category.trim() || 'this category'
   const price = s.homePrice.trim() || 'the home price'
+  const fam = s.family
+  const ai = fam ? FAMILY_AI[fam] : null
+  const already = !!s.soldIn?.some((c) => c.toLowerCase() === to.toLowerCase())
 
   return {
     research: [
       { id: 'habits', title: 'Local habits', icon: '🏠', informs: 'compatibility',
-        text: `How do people in ${to} already buy and use ${cat}? Check where they buy it (supermarket, online, specialist shop), how often, and with whom. If ${p} needs a new routine that people in ${to} don't have yet, adoption will be slower than in ${home}.` },
+        text: fam
+          ? `${HABIT[fam]} In ${to}: ${CULTURE_NOTE[cultureOf(to)]}${already ? ` ${p} is already sold in ${to}, so this is a re-launch or a new format, not market entry.` : ''}`
+          : `How do people in ${to} already buy and use ${cat}? Check where they buy it (supermarket, online, specialist shop), how often, and with whom. If ${p} needs a new routine that people in ${to} don't have yet, adoption will be slower than in ${home}.` },
       { id: 'competitors', title: 'Competitors & their price', icon: '🏪', informs: 'advantage',
         text: `List the 3 most popular local ${cat} brands in ${to} and their shelf price. ${p} launches at ≈ ${price} converted. Check whether that is above or below the local leader and what locals think the local leader does better.` },
       { id: 'values', title: 'Cultural values', icon: '🧭', informs: 'compatibility',
@@ -19,7 +25,9 @@ export function templateKit(s: SetupData): Kit {
       { id: 'price', title: 'Typical price for this category', icon: '💲', informs: 'compatibility',
         text: `Typical local price band for ${cat} in ${to}, adjusted for local income. A premium is accepted only if locals see a clear benefit. Compare ${price} with that band before deciding the launch price.` },
       { id: 'taste', title: 'Taste & format preference', icon: '👅', informs: 'trialability',
-        text: `Pack size, taste, language on the package and format may need to change for ${to}. Small trial sizes and single-unit purchase make it cheap for locals to try ${p} before committing.` },
+        text: fam
+          ? `${TASTE[fam]} For ${to}, check this against local favourites before the first shipment of ${p}.`
+          : `Pack size, taste, language on the package and format may need to change for ${to}. Small trial sizes and single-unit purchase make it cheap for locals to try ${p} before committing.` },
     ],
     compatSubs: [
       { id: 'consume', question: `Does it match how people in ${to} already use ${cat}?`, ai: { score: 5, reason: 'Unknown, generic estimate. Verify with local research.' } },
@@ -28,10 +36,10 @@ export function templateKit(s: SetupData): Kit {
       { id: 'values', question: 'Does the brand fit local values?', ai: { score: 5, reason: `Check how ${home} brands are perceived in ${to}.` } },
     ],
     suggestions: {
-      trialability: { score: 5, reason: 'Can locals try it in a small, cheap way (sample, single unit, pop-up)?' },
-      advantage: { score: 5, reason: `What does ${p} do better than local options?` },
-      complexity: { score: 6, reason: 'Is it easy to understand and use without explanation?' },
-      observability: { score: 6, reason: 'Can others see people using it (social media, public use)?' },
+      trialability: { score: ai?.trial ?? 5, reason: 'Can locals try it in a small, cheap way (sample, single unit, pop-up)?' },
+      advantage: { score: ai?.adv ?? 5, reason: `What does ${p} do better than local options?` },
+      complexity: { score: ai?.simple ?? 6, reason: 'Is it easy to understand and use without explanation?' },
+      observability: { score: already ? 8 : ai?.obs ?? 6, reason: 'Can others see people using it (social media, public use)?' },
     },
     positions: [
       { id: 'home', home: true, title: `Same as ${home}`, pitch: `Copy the ${home} product, price and message 1:1.`, fixesGap: 'Fixes nothing. Keeps every compatibility gap.' },

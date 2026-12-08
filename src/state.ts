@@ -15,6 +15,8 @@ export interface AppState {
   notes: Record<AttrKey, string>
   positionId: string
   selected: string[]
+  /** Fast track: sliders were pre-set to the AI suggestions */
+  aiStart?: boolean
 }
 
 export type Update = (fn: (s: AppState) => AppState) => void

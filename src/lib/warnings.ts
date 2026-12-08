@@ -21,6 +21,13 @@ export function warnings(s: AppState): Warn[] {
       text: "Compatibility is unchecked. You have not verified any local-habit research yet. AI drafts need a human check before you score the fit.",
     })
   }
+  if (s.aiStart && (!s.touched.compatibility || !s.touched.trialability)) {
+    out.push({
+      id: 'aistart',
+      model: 'Jagged frontier',
+      text: 'These are AI starting values. Adjust at least Compatibility and Trialability yourself before trusting the verdict.',
+    })
+  }
   const sc = scores(s)
   if (s.touched.trialability && sc.trialability < 4) {
     out.push({
@@ -65,6 +72,7 @@ export function warnings(s: AppState): Warn[] {
 
 export const WARN_STEP: Record<string, number[]> = {
   frontier: [1, 2],
+  aistart: [2],
   trial: [2, 4],
   compat: [2, 3, 4],
   position: [3, 4],

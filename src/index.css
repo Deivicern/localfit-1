@@ -176,3 +176,5 @@ button:not(:disabled):active { transform: scale(0.98); }
 @media (prefers-reduced-motion: reduce) {
   .step-in, .ring-in, .bar-in, .grow-x, .fade-in, .skel { animation: none !important; }
 }
+.scanline { top: 10%; animation: scan 1.8s ease-in-out infinite alternate; box-shadow: 0 0 12px rgba(255,255,255,.8); }
+@keyframes scan { from { top: 10%; } to { top: 88%; } }

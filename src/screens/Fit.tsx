@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Eye, FlaskConical, Puzzle, Sparkles, TrendingUp } from 'lucide-react'
+import { Eye, FlaskConical, Puzzle, Sparkles, TrendingUp, Wand2 } from 'lucide-react'
 import type { AppState, Update } from '../state'
 import { judgedCount, scores } from '../state'
 import type { AttrKey } from '../types'
@@ -43,6 +43,14 @@ export function Fit({ s, update }: { s: AppState; update: Update }) {
   )
   const r = readiness(sc)
   const judged = judgedCount(s)
+  const fastTrack = () =>
+    update((st) => ({
+      ...st,
+      aiStart: true,
+      subs: Object.fromEntries(kit.compatSubs.map((c) => [c.id, c.ai.score])),
+      attrs: { trialability: ai.trialability, advantage: ai.advantage, complexity: ai.complexity, observability: ai.observability },
+      touched: { ...st.touched, advantage: true, complexity: true, observability: true },
+    }))
 
   const status = (k: AttrKey) =>
     !s.touched[k] ? { t: 'Not scored', c: 'bg-tag text-muted' } : Math.abs(sc[k] - ai[k]) >= 4 ? { t: 'Far from AI', c: 'bg-warnbg text-amber' } : { t: 'Scored', c: 'bg-accent-soft text-accent' }
@@ -84,6 +92,15 @@ export function Fit({ s, update }: { s: AppState; update: Update }) {
         title={<>Will locals <Serif>adopt</Serif> it? You decide.</>}
         sub="The dashed circle on each slider is the AI suggestion. You set the real score. Score all five Rogers attributes to unlock the verdict."
       />
+
+      {judged < 5 && !s.aiStart && (
+        <div data-model="Jagged frontier · fast track, human still decides" className="glass flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[14px] text-ink">In a hurry? Start from the AI values. You still set Compatibility and Trialability yourself.</p>
+          <button type="button" onClick={fastTrack} className="glass-pill inline-flex min-h-11 shrink-0 items-center justify-center gap-2 px-4 text-[14px] font-medium text-ink">
+            <Wand2 size={18} strokeWidth={1.5} className="text-accent" /> Use AI suggestions as a starting point
+          </button>
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
         <Card id="fitbars" className="lg:col-span-8" model="Rogers · 5 attributes">

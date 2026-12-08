@@ -9,6 +9,10 @@ export interface SetupData {
   targetCountry: string
   homePrice: string
   category: string
+  /** Set when the product came from a barcode scan (Open Food Facts) */
+  family?: import('./lib/off').Family
+  soldIn?: string[]
+  barcode?: string
 }
 
 export interface ResearchCard {

@@ -13,6 +13,11 @@ Companies launch a product that worked at home in a new country, at full scale, 
 
 **The fact:** Starbucks entered Australia in 2000 and grew fast, but Australians had a strong café culture and found its coffee too sweet and too expensive. In 2008 it closed over 70% of its Australian stores. *Source: CNBC, July 2018.*
 
+## Scan a product
+Tap **Scan a product** on the first screen and point the phone at any food or drink barcode (EAN-13 / UPC-A). LocalFit looks the product up on [Open Food Facts](https://world.openfoodfacts.org) (free, open data, no key), fills in the product, brand, category and home country, and asks one question: where do you want to launch? Then it runs the whole fit test with category-aware research drafts.
+No barcode at hand? Upload a photo, type the number, or tap a sample (Nutella, Coca-Cola, Pringles).
+**Demo path:** open https://localfit-two.vercel.app/?demo=1, tap Scan a product, tap the Nutella sample, pick Lithuania, Run fit test.
+
 ## The main task
 Enter a product and a target country → judge the fit → get a cheap test plan and a **Go / Adapt / Don't go yet** verdict.
 
@@ -39,6 +44,6 @@ npm install
 npm run dev     # http://localhost:5173
 npm run build   # production build in dist/
 ```
-Vite + React + TypeScript + Tailwind CSS. No backend, no API keys, no login. All content is built in.
+Vite + React + TypeScript + Tailwind CSS. No backend, no API keys, no login. Case content is built in; scanned products are looked up on Open Food Facts (keyless public API). Barcode decoding: native BarcodeDetector where available, otherwise @zxing/browser.
 
 See [BUILD_LOG.md](BUILD_LOG.md) and [AI_USE.md](AI_USE.md).

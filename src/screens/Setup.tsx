@@ -1,3 +1,4 @@
+import { ScanBarcode } from 'lucide-react'
 import type { AppState, Update } from '../state'
 import { PRESETS } from '../data/presets'
 import type { SetupData } from '../types'
@@ -15,7 +16,7 @@ const FIELDS: { key: keyof SetupData; label: string; placeholder: string; long?:
 const inputCls =
   'w-full rounded-xl border border-line bg-white px-4 py-3 text-[16px] text-ink outline-none placeholder:text-faint focus:border-accent'
 
-export function Setup({ s, update, onNext }: { s: AppState; update: Update; onNext: () => void }) {
+export function Setup({ s, update, onNext, onScan }: { s: AppState; update: Update; onNext: () => void; onScan: () => void }) {
   const ready = !!(s.setup.productName.trim() && s.setup.targetCountry.trim())
   const load = (id: string) => {
     const p = PRESETS.find((x) => x.id === id)!
@@ -33,7 +34,19 @@ export function Setup({ s, update, onNext }: { s: AppState; update: Update; onNe
           <p className="mt-4 max-w-md text-[17px] text-white/85">
             For expansion managers entering a new country. Check whether your product fits local habits, cheaply, before a full launch.
           </p>
-          <div className="mt-6 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={onScan}
+            data-model="Jagged frontier · AI side: fast local research"
+            className="mt-6 flex min-h-[60px] w-full items-center gap-3 rounded-full bg-white px-3 pr-6 text-left text-ink shadow-[0_8px_24px_rgba(0,0,0,0.18)] hover:bg-white/95 sm:w-auto"
+          >
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-accent text-white"><ScanBarcode size={20} strokeWidth={1.5} /></span>
+            <span>
+              <span className="block text-[17px] font-semibold leading-tight">Scan a product</span>
+              <span className="block text-[13px] text-muted">Point the camera at a barcode. LocalFit does the rest.</span>
+            </span>
+          </button>
+          <div className="mt-5 flex flex-wrap gap-2">
             {['AI drafts research', 'You judge the fit', 'Cheap tests', 'Clear verdict'].map((t) => (
               <span key={t} className="glass-dark rounded-full px-3 py-1.5 text-[13px]">{t}</span>
             ))}
@@ -97,7 +110,7 @@ export function Setup({ s, update, onNext }: { s: AppState; update: Update; onNe
         </div>
       </section>
 
-      <Card>
+      <Card id="own">
       <h2 className="mb-4 text-[18px] font-semibold">Your own product</h2>
       <section className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">

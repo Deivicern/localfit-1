@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import type { SetupData } from './types'
+const Scanner = lazy(() => import('./components/Scanner'))
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { draftIds, initialState, judgedCount, withKit, type AppState, type Update } from './state'
 import { kitFor, PRESETS } from './data/presets'
@@ -51,9 +53,11 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
-  const runResearch = () => {
-    const { kit, presetId } = kitFor(s.setup)
-    setS((st) => ({ ...withKit(st, kit), presetId, maxStep: 1 }))
+  const [scan, setScan] = useState(false)
+  const runResearch = (setup?: SetupData) => {
+    const su = setup ?? s.setup
+    const { kit, presetId } = kitFor(su)
+    setS((st) => ({ ...withKit({ ...st, setup: su }, kit), presetId, maxStep: 1 }))
     setLoading(true)
     goStep(1)
   }
@@ -161,7 +165,7 @@ export default function App() {
           </div>
         )}
         <div key={s.step} className="step-in">
-          {s.step === 0 && <Setup s={s} update={update} onNext={runResearch} />}
+          {s.step === 0 && <Setup s={s} update={update} onNext={() => runResearch()} onScan={() => setScan(true)} />}
           {s.step === 1 && (loading ? <ResearchSkeleton /> : <Research s={s} update={update} toast={toast} />)}
           {s.step === 2 && <Fit s={s} update={update} />}
           {s.step === 3 && <Reposition s={s} update={update} />}
@@ -228,6 +232,23 @@ export default function App() {
         <div className="glass fixed bottom-6 left-6 z-40 hidden !rounded-full px-4 py-2 text-[12px] font-medium text-ink xl:block">
           ← → to navigate · L for Model lens · P for passport
         </div>
+      )}
+
+      {scan && (
+        <Suspense fallback={null}>
+          <Scanner
+            onClose={() => setScan(false)}
+            onRun={(su) => {
+              setScan(false)
+              runResearch(su)
+            }}
+            onManual={(code) => {
+              setScan(false)
+              setS((st) => ({ ...st, presetId: null, setup: { ...st.setup, description: `Barcode ${code}. ` } }))
+              window.setTimeout(() => document.getElementById('own')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
+            }}
+          />
+        </Suspense>
       )}
 
       <ModelsSheet
