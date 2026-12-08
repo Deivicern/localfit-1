@@ -1,9 +1,10 @@
 import type { AppState, Update } from '../state'
 import { judgedCount, scores } from '../state'
 import type { AttrKey } from '../types'
-import { Card, HumanCall, ModelChip, SectionTitle } from '../components/ui'
+import { Card, HumanCall, ModelChip, SectionTitle, Serif } from '../components/ui'
 import { ScoreSlider } from '../components/ScoreSlider'
 import { Radar } from '../components/Radar'
+import { FitBars } from '../components/FitBars'
 import { ATTR_LABEL, aiCompat, readiness } from '../lib/scoring'
 
 const SECONDARY: { k: Exclude<AttrKey, 'compatibility' | 'trialability'>; q: string; why: string }[] = [
@@ -44,33 +45,19 @@ export function Fit({ s, update }: { s: AppState; update: Update }) {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Will locals adopt it? You decide."
+        title={<>Will locals <Serif>adopt</Serif> it? You decide.</>}
         sub="The dashed circle on each slider is the AI suggestion. You set the real score. Score all five Rogers attributes to unlock the verdict."
       />
 
-      <Card id="radar">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[18px] font-semibold">Adoption radar</h3>
-          <ModelChip label="Rogers · 5 attributes" why="Rogers’ diffusion of innovations: five attributes predict how fast a new product spreads. The larger the green shape, the faster locals are likely to adopt." />
+      <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
+      <div className="space-y-4 lg:col-span-7 lg:space-y-6">
+      <Card id="fitbars">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[18px] font-semibold">Fit by attribute</h3>
+          <span className="flex items-center gap-1.5 text-[12px] text-muted"><span className="h-3 w-0.5 bg-ink" /> AI suggestion</span>
         </div>
-        <Radar human={sc} ai={ai} />
-        <div className="mt-1 flex flex-wrap justify-center gap-5 text-[13px] text-muted">
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded-sm border-2 border-accent bg-accent/15" /> Your scores</span>
-          <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded-sm border border-dashed border-faint" /> AI suggestion</span>
-        </div>
-        <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
-          <div>
-            <div className="text-[14px] text-muted">Readiness so far</div>
-            <div className="text-[24px] font-semibold tabular-nums">{r.readiness}/100</div>
-          </div>
-          <div className="text-right text-[14px] text-muted">
-            {judged} of 5 scored
-            <br />
-            {judged < 5 ? 'Verdict locked' : 'Verdict unlocked'}
-          </div>
-        </div>
+        <FitBars human={sc} ai={ai} touched={s.touched} />
       </Card>
-
       <HumanCall id="compat" title={`Compatibility: ${sc.compatibility}/10`} right={<ModelChip label="Rogers · Compatibility · 35%" why="Compatibility is the fit with local habits, values and price expectations. Starbucks failed here in Australia. It has the biggest weight in the readiness score." />}>
         <p className="text-[15px] text-muted">The average of four questions.</p>
         <div className="divide-y divide-line">
@@ -118,6 +105,35 @@ export function Fit({ s, update }: { s: AppState; update: Update }) {
           ))}
         </div>
       </HumanCall>
+      </div>
+      <div className="lg:col-span-5">
+        <div className="space-y-4 lg:sticky lg:top-8">
+      <Card id="radar">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[18px] font-semibold">Adoption radar</h3>
+          <ModelChip label="Rogers · 5 attributes" why="Rogers’ diffusion of innovations: five attributes predict how fast a new product spreads. The larger the green shape, the faster locals are likely to adopt." />
+        </div>
+        <Radar human={sc} ai={ai} />
+        <div className="mt-1 flex flex-wrap justify-center gap-5 text-[13px] text-muted">
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded-sm border-2 border-accent bg-accent/15" /> Your scores</span>
+          <span className="flex items-center gap-1.5"><span className="h-2.5 w-5 rounded-sm border border-dashed border-faint" /> AI suggestion</span>
+        </div>
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
+          <div>
+            <div className="text-[14px] text-muted">Readiness so far</div>
+            <div className="text-[24px] font-semibold tabular-nums">{r.readiness}/100</div>
+          </div>
+          <div className="text-right text-[14px] text-muted">
+            {judged} of 5 scored
+            <br />
+            {judged < 5 ? 'Verdict locked' : 'Verdict unlocked'}
+          </div>
+        </div>
+      </Card>
+
+        </div>
+      </div>
+      </div>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import type { AppState, Update } from '../state'
-import { AiDraft, ModelChip } from './ui'
+import { AiDraft, Avatar, ModelChip } from './ui'
 
 const MOOD: Record<number, string> = { [-2]: 'Negative', [-1]: 'Doubtful', 0: 'Neutral', 1: 'Positive', 2: 'Excited' }
 
@@ -20,19 +20,19 @@ export function GenZPanel({ s, update }: { s: AppState; update: Update }) {
         </p>
         <ul className="divide-y divide-line">
           {s.kit.personas.map((p) => (
-            <li key={p.name} className="py-3">
-              <div className="flex items-center gap-2 text-[14px]">
-                <span className="font-medium text-ink">@{p.name.toLowerCase()}_{p.age}</span>
-                <span className="text-muted">· {p.city} · {p.platform}</span>
-                <span
-                  className={`ml-auto rounded-md px-2 py-0.5 text-[12px] font-medium ${
-                    p.sentiment > 0 ? 'bg-accent-soft text-accent' : p.sentiment < 0 ? 'bg-[#f6e9e7] text-red' : 'bg-tag text-muted'
-                  }`}
-                >
-                  {MOOD[p.sentiment]}
-                </span>
+            <li key={p.name} className="flex gap-3 py-3">
+              <Avatar text={p.name.slice(0, 2).toUpperCase()} i={p.name.length} size={36} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 text-[14px]">
+                  <span className="font-medium text-ink">@{p.name.toLowerCase()}_{p.age}</span>
+                  <span className="truncate text-muted">{p.city} · {p.platform}</span>
+                  <span className="ml-auto flex shrink-0 items-center gap-1.5 text-[12px] text-muted">
+                    <span className={`h-2 w-2 rounded-full ${p.sentiment > 0 ? 'bg-good' : p.sentiment < 0 ? 'bg-red' : 'bg-amber'}`} />
+                    {MOOD[p.sentiment]}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[15px] leading-snug text-ink">“{p.post}”</p>
               </div>
-              <p className="mt-1 text-[16px] leading-snug text-ink">“{p.post}”</p>
             </li>
           ))}
         </ul>

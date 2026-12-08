@@ -34,7 +34,7 @@ export function FrontierMeter({ s }: { s: AppState }) {
         </span>
         <ModelChip label="Jagged frontier" why="AI is fast at local desk research, but its quality is uneven: it can sound right and be wrong about local habits. Every AI draft needs a human check before it counts." />
       </div>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-line">
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
         <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${(n / ids.length) * 100}%` }} />
       </div>
     </div>
@@ -52,9 +52,9 @@ export function Research({ s, update, toast }: { s: AppState; update: Update; to
         title={`What is ${s.setup.targetCountry} like for ${s.setup.productName}?`}
         sub="AI drafted this local research. It is fast but can be wrong. Read each card, edit it if needed, and mark it as verified."
       />
-      <Card>
+      <Card className="lg:grid lg:grid-cols-2 lg:gap-8">
         <FrontierMeter s={s} />
-        <div className="mt-4 border-t border-line pt-4">
+        <div className="mt-4 border-t border-line pt-4 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
           <p className="mb-3 text-[15px] text-muted">Want fresh research? Copy a ready-made prompt and run it in any AI chat.</p>
           <Btn
             variant="ghost"
@@ -69,7 +69,7 @@ export function Research({ s, update, toast }: { s: AppState; update: Update; to
         </div>
       </Card>
 
-      <div className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-2">
         {s.kit.research.map((r) => (
           <AiDraft key={r.id} title={r.title} verified={!!s.verified[r.id]} onVerify={(v) => setVerified(r.id, v)}>
             <div className="mb-3">

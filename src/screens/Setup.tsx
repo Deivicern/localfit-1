@@ -1,7 +1,7 @@
 import type { AppState, Update } from '../state'
 import { PRESETS } from '../data/presets'
 import type { SetupData } from '../types'
-import { Btn, Card, ModelChip } from '../components/ui'
+import { Avatar, Btn, Card, ModelChip, initials } from '../components/ui'
 
 const FIELDS: { key: keyof SetupData; label: string; placeholder: string; long?: boolean }[] = [
   { key: 'productName', label: 'Product or brand', placeholder: 'Starbucks' },
@@ -21,32 +21,72 @@ export function Setup({ s, update, onNext }: { s: AppState; update: Update; onNe
     const p = PRESETS.find((x) => x.id === id)!
     update((st) => ({ ...st, setup: { ...p.setup }, presetId: p.id }))
   }
-  const [main, ...others] = PRESETS
+  const AV = ['SB', 'ŠB', 'PB']
   return (
-    <div className="space-y-8">
-      <section className="pt-2">
-        <h1 className="text-[32px] font-semibold leading-[1.1] text-ink sm:text-[40px]">Test the market before you open the stores.</h1>
-        <p className="mt-4 text-[17px] text-muted">
-          For expansion managers entering a new country. Check whether your product fits local habits, cheaply, before a full launch.
-        </p>
-      </section>
+    <div className="space-y-4 lg:space-y-6">
+      <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
+        <section className="hero p-6 lg:col-span-7 lg:p-8">
+          <p className="text-[14px] text-white/75">Pre-launch market-fit test kit</p>
+          <h1 className="mt-3 text-[34px] font-semibold leading-[1.05] lg:text-[48px]">
+            Test before you <span className="serif">open</span>.
+          </h1>
+          <p className="mt-4 max-w-md text-[17px] text-white/85">
+            For expansion managers entering a new country. Check whether your product fits local habits, cheaply, before a full launch.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {['AI drafts research', 'You judge the fit', 'Cheap tests', 'Clear verdict'].map((t) => (
+              <span key={t} className="glass-dark rounded-full px-3 py-1.5 text-[13px]">{t}</span>
+            ))}
+          </div>
+        </section>
+        <Card className="flex flex-col justify-between lg:col-span-5">
+          <div>
+            <div className="text-[13px] text-muted">The evidence</div>
+            <div className="mt-2 text-[56px] font-semibold leading-none tabular-nums text-accent">70%</div>
+            <p className="mt-3 text-[17px] text-ink">of Starbucks’ Australian stores closed in 2008, eight years after entry.</p>
+            <p className="mt-2 text-[15px] text-muted">
+              Australians already had a strong café culture and found the coffee too sweet and too expensive. Nobody tested the fit before the full launch.
+            </p>
+          </div>
+          <p className="mt-4 text-[13px] text-muted">Source: CNBC, July 2018</p>
+        </Card>
+      </div>
 
       <Card>
-        <div className="text-[56px] font-semibold leading-none text-accent">70%</div>
-        <p className="mt-3 text-[17px] text-ink">of Starbucks’ Australian stores closed in 2008, eight years after entry.</p>
-        <p className="mt-2 text-[15px] text-muted">
-          Australians already had a strong café culture and found the coffee too sweet and too expensive. Nobody tested the fit before the full launch.
-        </p>
-        <p className="mt-3 text-[13px] text-faint">CNBC, July 2018</p>
+        <h2 className="text-[18px] font-semibold">Pick a case</h2>
+        <p className="mt-1 text-[14px] text-muted">Each case loads hand-written local research. Or describe your own product below.</p>
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {PRESETS.map((p, i) => {
+            const on = s.presetId === p.id
+            return (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => load(p.id)}
+                className={`flex min-h-[72px] items-center gap-3 rounded-2xl border bg-white p-3 text-left transition hover:border-accent/50 ${on ? 'border-accent ring-2 ring-accent/15' : 'border-line'}`}
+              >
+                <Avatar text={AV[i] ?? initials(p.label)} i={i} />
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-medium leading-snug text-ink">{i === 0 && !on ? 'Try the Starbucks Australia case' : p.label}</span>
+                  <span className="block text-[13px] text-muted">{on ? 'Loaded. Press Continue' : i === 0 ? 'Main demo' : 'Quick case'}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
       </Card>
 
       <section className="space-y-3">
         <h2 className="text-[18px] font-semibold">How LocalFit works</h2>
-        <ol className="space-y-2 text-[16px] text-ink">
-          <li><span className="text-muted">1.</span> AI drafts the local research. You verify it.</li>
-          <li><span className="text-muted">2.</span> You score the fit on Rogers’ five adoption attributes.</li>
-          <li><span className="text-muted">3.</span> You pick a new local position and cheap prototypes to test it.</li>
-          <li><span className="text-muted">4.</span> You get a Go, Adapt or Don’t go yet verdict and a test plan.</li>
+        <ol className="grid gap-2 text-[15px] text-ink md:grid-cols-4">
+          {[
+            'AI drafts the local research. You verify it.',
+            'You score the fit on Rogers’ five adoption attributes.',
+            'You pick a new local position and cheap prototypes.',
+            'You get a Go, Adapt or Don’t go yet verdict and a test plan.',
+          ].map((t, i) => (
+            <li key={i} className="card p-4"><span className="text-[13px] text-muted">Step {i + 2}</span><br />{t}</li>
+          ))}
         </ol>
         <div className="flex flex-wrap gap-2 pt-1">
           <ModelChip label="Jagged frontier" why="AI is fast at desk research but uneven at judging local fit. LocalFit lets AI draft and makes the human decide." />
@@ -57,26 +97,12 @@ export function Setup({ s, update, onNext }: { s: AppState; update: Update; onNe
         </div>
       </section>
 
-      <section className="space-y-3">
-        <Btn onClick={() => load(main.id)} className="w-full" variant={s.presetId === main.id ? 'ghost' : 'primary'}>
-          {s.presetId === main.id ? 'Starbucks Australia case loaded' : 'Try the Starbucks Australia case'}
-        </Btn>
-        {others.length > 0 && (
-          <div className="grid gap-2 sm:grid-cols-2">
-            {others.map((p) => (
-              <Btn key={p.id} variant="ghost" onClick={() => load(p.id)} className={s.presetId === p.id ? 'border-accent text-accent' : ''}>
-                {p.label}
-              </Btn>
-            ))}
-          </div>
-        )}
-        <p className="text-[14px] text-muted">Or describe your own product below.</p>
-      </section>
-
+      <Card>
+      <h2 className="mb-4 text-[18px] font-semibold">Your own product</h2>
       <section className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           {FIELDS.map((f) => (
-            <label key={f.key} className={`block ${f.long ? 'sm:col-span-2' : ''}`}>
+            <label key={f.key} className={`block ${f.long ? 'md:col-span-2' : ''}`}>
               <span className="mb-1.5 block text-[15px] font-medium text-ink">{f.label}</span>
               {f.long ? (
                 <textarea
@@ -104,6 +130,7 @@ export function Setup({ s, update, onNext }: { s: AppState; update: Update; onNe
           {!ready && <p className="mt-2 text-[14px] text-muted">Add a product and target country.</p>}
         </div>
       </section>
+      </Card>
     </div>
   )
 }

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
-import { initialState, judgedCount, withKit, type AppState, type Update } from './state'
+import { draftIds, initialState, judgedCount, withKit, type AppState, type Update } from './state'
 import { kitFor } from './data/presets'
-import { TopBar } from './components/TopBar'
+import { TopBar, Sidebar } from './components/TopBar'
 import { ModelsSheet } from './components/ModelsSheet'
 import { Warning, Btn } from './components/ui'
 import { warnings, WARN_STEP } from './lib/warnings'
@@ -70,14 +70,36 @@ export default function App() {
     }
   if (s.step === 3) next = { label: 'See the verdict', onClick: () => goStep(4), disabled: verdictLocked }
 
+  const pending = draftIds(s).filter((i) => !s.verified[i]).length + (5 - judged)
+
   return (
     <div className="min-h-dvh pb-36">
+      <div className="blobs" aria-hidden>
+        <span className="b1" />
+        <span className="b2" />
+        <span className="b3" />
+      </div>
       <TopBar s={s} onStep={goStep} onModels={() => setModels(true)} />
+      <Sidebar s={s} onStep={goStep} />
 
-      <main className="mx-auto max-w-3xl px-5 pt-6">
+      <main className="mx-auto max-w-6xl px-4 pt-5 lg:ml-[292px] lg:px-8 lg:pt-8">
         {s.step > 0 && (
-          <div className="mb-4 text-[14px] text-muted">
-            {s.setup.productName} · {s.setup.homeCountry || 'home'} to {s.setup.targetCountry}
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 className="text-[22px] font-semibold leading-tight lg:text-[26px]">
+                {s.setup.productName} → {s.setup.targetCountry}
+              </h1>
+              <p className="mt-1 text-[14px] text-muted">
+                {pending > 0 ? `${pending} thing${pending > 1 ? 's' : ''} need${pending > 1 ? '' : 's'} your judgement` : 'Everything has been judged by you'}
+              </p>
+            </div>
+            {next && !next.disabled && (
+              <div className="hidden lg:block">
+                <Btn variant="dark" onClick={next.onClick} className="!min-h-11">
+                  {next.label}
+                </Btn>
+              </div>
+            )}
           </div>
         )}
         {ws.length > 0 && (
@@ -96,35 +118,35 @@ export default function App() {
           {s.step === 3 && <Reposition s={s} update={update} />}
           {s.step === 4 && <Verdict s={s} toast={toast} onRestart={restart} />}
         </div>
-        <footer className="mt-12 border-t border-line pt-4 text-[13px] text-muted">
+        <footer className="mt-12 border-t border-ink/10 pt-4 text-[13px] text-muted">
           LocalFit · MNG304 hackathon prototype. Research content is demo data prepared with Claude. Verify before use.
         </footer>
       </main>
 
       {s.step > 0 && (
         <div
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 px-5 pt-3 backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-30 px-3 lg:left-[292px] lg:px-8"
           style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
         >
-          <div className="mx-auto max-w-3xl">
+          <div className="glass mx-auto max-w-6xl p-2.5">
             <div className="flex gap-3">
-              <Btn variant="ghost" onClick={() => goStep(s.step - 1)} className="px-4">
+              <Btn variant="ghost" onClick={() => goStep(s.step - 1)} className="glass-pill !rounded-full !border-white/80 !bg-white/60 px-5">
                 Back
               </Btn>
               {next && (
-                <Btn className="flex-1" onClick={next.onClick} disabled={next.disabled}>
+                <Btn className="flex-1 !rounded-full" onClick={next.onClick} disabled={next.disabled}>
                   {next.label}
                 </Btn>
               )}
             </div>
-            {next?.hint && <p className="mt-2 text-center text-[13px] text-muted">{next.hint}</p>}
+            {next?.hint && <p className="mt-1.5 text-center text-[13px] text-ink">{next.hint}</p>}
           </div>
         </div>
       )}
 
       {loading !== null && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-bg/90 px-6 backdrop-blur">
-          <div className="w-full max-w-sm rounded-2xl border border-dashed border-dash bg-white p-6">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-bg/80 px-6">
+          <div className="card w-full max-w-sm p-6">
             <div className="mb-4 text-[14px] text-muted">AI draft · local research for {s.setup.targetCountry}</div>
             <ul className="space-y-2">
               {LOAD_STEPS.map((l, i) => (
@@ -140,7 +162,7 @@ export default function App() {
 
       {toastMsg && (
         <div role="status" className="fixed inset-x-0 bottom-32 z-50 flex justify-center px-5">
-          <div className="fade-in rounded-xl bg-ink px-5 py-3 text-[15px] font-medium text-white">{toastMsg}</div>
+          <div className="fade-in rounded-full bg-ink px-5 py-3 text-[15px] font-medium text-white shadow-lg">{toastMsg}</div>
         </div>
       )}
 

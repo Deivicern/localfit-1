@@ -13,13 +13,13 @@ export function place(p: Prototype): [number, number] {
 export function Triangle({ protos, selected, onPick }: { protos: Prototype[]; selected: string[]; onPick: (id: string) => void }) {
   return (
     <svg viewBox="0 0 400 340" className="mx-auto block w-full max-w-[420px]" role="img" aria-label="Houde and Hill triangle">
-      <polygon points={`${V.role} ${V.look} ${V.impl}`} fill="rgba(31,92,70,0.04)" stroke="#E7E5E0" strokeWidth={1.5} />
-      <text x={V.role[0]} y={V.role[1] - 24} textAnchor="middle" fontSize={14} fontWeight={600} fill="#111111">Role</text>
-      <text x={V.role[0]} y={V.role[1] - 8} textAnchor="middle" fontSize={13} fill="#6B6B6B">what it does in their life</text>
-      <text x={V.look[0] - 8} y={V.look[1] + 24} textAnchor="start" fontSize={14} fontWeight={600} fill="#111111">Look and feel</text>
-      <text x={V.look[0] - 8} y={V.look[1] + 40} textAnchor="start" fontSize={13} fill="#6B6B6B">taste, design</text>
-      <text x={V.impl[0] + 8} y={V.impl[1] + 24} textAnchor="end" fontSize={14} fontWeight={600} fill="#111111">Implementation</text>
-      <text x={V.impl[0] + 8} y={V.impl[1] + 40} textAnchor="end" fontSize={13} fill="#6B6B6B">can we run it?</text>
+      <polygon points={`${V.role} ${V.look} ${V.impl}`} fill="rgba(122,31,61,0.05)" stroke="#D9CFCA" strokeWidth={1.5} />
+      <text x={V.role[0]} y={V.role[1] - 24} textAnchor="middle" fontSize={14} fontWeight={600} fill="#1A1416">Role</text>
+      <text x={V.role[0]} y={V.role[1] - 8} textAnchor="middle" fontSize={13} fill="#7A6E6A">what it does in their life</text>
+      <text x={V.look[0] - 8} y={V.look[1] + 24} textAnchor="start" fontSize={14} fontWeight={600} fill="#1A1416">Look and feel</text>
+      <text x={V.look[0] - 8} y={V.look[1] + 40} textAnchor="start" fontSize={13} fill="#7A6E6A">taste, design</text>
+      <text x={V.impl[0] + 8} y={V.impl[1] + 24} textAnchor="end" fontSize={14} fontWeight={600} fill="#1A1416">Implementation</text>
+      <text x={V.impl[0] + 8} y={V.impl[1] + 40} textAnchor="end" fontSize={13} fill="#7A6E6A">can we run it?</text>
       {protos.map((p, i) => {
         const [x, y] = place(p)
         const on = selected.includes(p.id)
@@ -30,13 +30,13 @@ export function Triangle({ protos, selected, onPick }: { protos: Prototype[]; se
               cx={x}
               cy={y}
               r={14}
-              fill={on ? '#1F5C46' : '#FFFFFF'}
-              stroke={on ? '#1F5C46' : '#9A9A9A'}
+              fill={on ? '#7A1F3D' : '#FFFFFF'}
+              stroke={on ? '#7A1F3D' : '#A89D98'}
               strokeWidth={1.5}
               strokeDasharray={on ? undefined : '3 3'}
               style={{ transition: 'all .2s' }}
             />
-            <text x={x} y={y + 5} textAnchor="middle" fontSize={13} fontWeight={600} fill={on ? '#FFFFFF' : '#111111'}>
+            <text x={x} y={y + 5} textAnchor="middle" fontSize={13} fontWeight={600} fill={on ? '#FFFFFF' : '#1A1416'}>
               {i + 1}
             </text>
           </g>

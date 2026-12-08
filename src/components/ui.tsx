@@ -6,9 +6,9 @@ export type ModelId = 'frontier' | 'rogers' | 'fourps' | 'houde' | 'genz'
 /** Plain bottom sheet used for "Why this matters" explanations. */
 export function Sheet({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#f3ece7]/55 sm:items-center" onClick={onClose}>
       <div
-        className="fade-in w-full max-w-lg rounded-t-2xl border border-line bg-white p-5 pb-8 sm:rounded-2xl"
+        className="glass fade-in w-full max-w-lg !rounded-b-none p-5 pb-8 sm:!rounded-[24px]"
         style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom))' }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
@@ -16,7 +16,7 @@ export function Sheet({ title, children, onClose }: { title: string; children: R
       >
         <div className="mb-3 flex items-start justify-between gap-4">
           <h3 className="text-[18px] font-semibold text-ink">{title}</h3>
-          <button type="button" onClick={onClose} aria-label="Close" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line text-muted">
+          <button type="button" onClick={onClose} aria-label="Close" className="glass-pill grid h-10 w-10 shrink-0 place-items-center text-ink">
             <X size={18} strokeWidth={1.5} />
           </button>
         </div>
@@ -74,22 +74,25 @@ export function AiDraft({
   extra?: ReactNode
 }) {
   return (
-    <div id={id} className={`rounded-2xl border bg-white p-5 ${verified ? 'border-solid border-ink' : 'border-dashed border-dash'}`}>
-      <div className="mb-2 flex items-center gap-1.5 text-[13px] text-muted">
+    <div
+      id={id}
+      className={`rounded-[20px] border p-5 transition-colors ${verified ? 'card border-solid !border-good/40' : 'border-dashed border-dash bg-white/60'}`}
+    >
+      <div className="mb-3 flex flex-wrap items-center gap-2">
         {verified ? (
-          <>
-            <Check size={15} strokeWidth={2} className="text-accent" /> <span className="text-ink">Verified by you</span>
-          </>
+          <span className="inline-flex items-center gap-1 rounded-full bg-goodbg px-2.5 py-1 text-[13px] font-medium text-good">
+            Verified by you <Check size={14} strokeWidth={2} />
+          </span>
         ) : (
-          'AI draft · unverified'
+          <span className="inline-flex items-center rounded-full border border-dashed border-dash bg-white px-2.5 py-1 text-[13px] text-muted">AI draft · unverified</span>
         )}
         {extra && <span className="ml-auto">{extra}</span>}
       </div>
       {title && <h3 className="mb-2 text-[18px] font-semibold text-ink">{title}</h3>}
       {children}
       {onVerify && (
-        <label className="mt-4 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line px-3 text-[15px] select-none">
-          <input type="checkbox" checked={!!verified} onChange={(e) => onVerify(e.target.checked)} className="h-5 w-5 accent-[#1f5c46]" />
+        <label className="mt-4 flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-line bg-white px-3 text-[15px] select-none">
+          <input type="checkbox" checked={!!verified} onChange={(e) => onVerify(e.target.checked)} className="h-5 w-5 accent-[#7a1f3d]" />
           <span className="text-ink">{verified ? 'Verified' : 'I checked this. Mark as verified'}</span>
         </label>
       )}
@@ -99,9 +102,9 @@ export function AiDraft({
 
 export function HumanCall({ children, title, id, right }: { children: ReactNode; title?: string; id?: string; right?: ReactNode }) {
   return (
-    <div id={id} className="rounded-2xl border border-ink bg-white p-5">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[13px] font-medium text-ink">Your call</span>
+    <div id={id} className="card !border-accent/35 p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[13px] font-medium text-accent">Your call</span>
         {right}
       </div>
       {title && <h3 className="mb-2 text-[18px] font-semibold text-ink">{title}</h3>}
@@ -112,7 +115,7 @@ export function HumanCall({ children, title, id, right }: { children: ReactNode;
 
 export function Card({ children, id, className = '' }: { children: ReactNode; id?: string; className?: string }) {
   return (
-    <div id={id} className={`rounded-2xl border border-line bg-white p-5 ${className}`}>
+    <div id={id} className={`card card-lift p-5 ${className}`}>
       {children}
     </div>
   )
@@ -120,17 +123,17 @@ export function Card({ children, id, className = '' }: { children: ReactNode; id
 
 export function Warning({ model, children }: { model: string; children: ReactNode }) {
   return (
-    <div role="status" className="rounded-xl border border-warnline bg-warnbg px-4 py-3 text-[15px] leading-snug text-ink">
+    <div role="status" className="rounded-2xl border border-warnline bg-warnbg px-4 py-3 text-[15px] leading-snug text-ink">
       <span className="font-semibold">{model}.</span> {children}
     </div>
   )
 }
 
-export function SectionTitle({ kicker, title, sub }: { kicker?: string; title: string; sub?: string }) {
+export function SectionTitle({ kicker, title, sub }: { kicker?: string; title: ReactNode; sub?: string }) {
   return (
     <div className="mb-2">
       {kicker && <div className="mb-2 text-[14px] text-muted">{kicker}</div>}
-      <h2 className="text-[28px] font-semibold leading-[1.15] text-ink sm:text-[32px]">{title}</h2>
+      <h2 className="text-[30px] font-semibold leading-[1.1] text-ink lg:text-[40px]">{title}</h2>
       {sub && <p className="mt-3 text-[16px] text-muted">{sub}</p>}
     </div>
   )
@@ -145,7 +148,7 @@ export function Btn({
 }: {
   children: ReactNode
   onClick?: () => void
-  variant?: 'primary' | 'ghost'
+  variant?: 'primary' | 'ghost' | 'dark'
   disabled?: boolean
   className?: string
 }) {
@@ -153,11 +156,35 @@ export function Btn({
   const styles = disabled
     ? 'bg-line text-faint'
     : variant === 'primary'
-      ? 'bg-accent text-white'
-      : 'border border-line bg-white text-ink hover:bg-tag'
+      ? 'bg-accent text-white hover:bg-accent-hover'
+      : variant === 'dark'
+        ? 'rounded-full bg-ink text-white hover:bg-black'
+        : 'border border-line bg-white text-ink hover:bg-tag'
   return (
     <button type="button" onClick={onClick} disabled={disabled} className={`${base} ${styles} ${className}`}>
       {children}
     </button>
   )
+}
+
+export function Serif({ children }: { children: ReactNode }) {
+  return <span className="serif">{children}</span>
+}
+
+const AVATAR_BG = ['#7A1F3D', '#C98A9B', '#D8B48A', '#8A8FA3']
+export function Avatar({ text, i = 0, size = 40 }: { text: string; i?: number; size?: number }) {
+  return (
+    <span
+      className="grid shrink-0 place-items-center rounded-xl text-[13px] font-semibold text-white"
+      style={{ width: size, height: size, background: AVATAR_BG[i % AVATAR_BG.length] }}
+      aria-hidden
+    >
+      {text}
+    </span>
+  )
+}
+
+export function initials(name: string): string {
+  const w = name.replace(/[^\p{L}\s-]/gu, ' ').split(/[\s-]+/).filter(Boolean)
+  return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase()
 }
