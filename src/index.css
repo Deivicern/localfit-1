@@ -290,3 +290,7 @@ body.lens [data-model]::after { animation: tagPop 360ms cubic-bezier(0.34, 1.5, 
   .hero { transform: none !important; }
   .hero::after, .verdict-word, .stamp, .stamp::after, .vf-corner, .spring-up, .blobs span, body.lens [data-model], body.lens [data-model]::after { animation: none !important; }
 }
+/* Radar draw-in: the human polygon grows from the centre */
+.radar-in { transform-box: view-box; transform-origin: 200px 172px; animation: radarIn 700ms cubic-bezier(0.34, 1.4, 0.64, 1) 150ms both; }
+@keyframes radarIn { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .radar-in { animation: none; } }

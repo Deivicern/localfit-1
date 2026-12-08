@@ -23,7 +23,7 @@ export function Radar({ human, ai }: { human: Record<AttrKey, number>; ai: Recor
         return <line key={k} x1={c} y1={cy} x2={x} y2={y} stroke={main(k) ? '#D9CFCA' : '#E8DFDA'} strokeWidth={1} />
       })}
       <polygon points={poly(ai)} fill="none" stroke="#A89D98" strokeWidth={1.25} strokeDasharray="4 4" />
-      <polygon points={poly(human)} fill="rgba(122,31,61,0.15)" stroke="#7A1F3D" strokeWidth={2} style={{ transition: 'all .3s' }} />
+      <polygon points={poly(human)} fill="rgba(122,31,61,0.15)" stroke="#7A1F3D" strokeWidth={2} className="radar-in" style={{ transition: 'all .3s' }} />
       {ATTRS.map((k, i) => {
         const [x, y] = pt(i, human[k])
         return <circle key={k} cx={x} cy={y} r={main(k) ? 4.5 : 3} fill="#7A1F3D" />

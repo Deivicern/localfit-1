@@ -125,4 +125,5 @@ Later: rename to **Landfall** with a new mark and a cinematic opening screen (`3
 | **All models** | Model lens (top right) | Outlines and tags every model-driven part; tap a tag to see what it changes | Makes the theory visible on any screen |
 
 ## 5. Effects shipped after the core
+- Radar draw-in (polygon grows from the centre), step blur transitions with staggered cards, odometer number roll, sparkline and donut draw-in.
 - Desktop pointer effects (hero tilt, magnetic primary buttons), springy sidebar pill, verdict stamp on the passport, scan flash + viewfinder corners + haptic tick.
