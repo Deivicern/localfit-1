@@ -4,7 +4,11 @@
 | Tool | Used for |
 |---|---|
 | **Claude Code** (Claude Opus 5.5, in the terminal) | Scaffolding the Vite + React + TypeScript app, writing all components, the scoring logic, the SVG charts (radar, Houde & Hill triangle, ring, donut, timeline), the three hand-written case datasets, git commits and Vercel deploys, and automated phone-width click-through tests (Playwright at 375px and 1280px). |
+| **Claude Code** (effects pass) | Opening screen, step transitions, number roll, chart draw-in, verdict stamp, scan effects; each checked at 375px and 1440px. |
 | **Claude** (chat) | Drafting the briefs we gave Claude Code (PROMPT.md, RULES_UPDATE.md, UNSLOP.md, DESIGN_V2.md, STANDOUT.md) and wording the pitch. |
+
+## Data source
+- **Open Food Facts** (https://world.openfoodfacts.org, open data, ODbL, no key): product name, brand, category, image and countries for scanned barcodes. We checked by hand that the three samples (Nutella, Coca-Cola, Pringles) return correct products.
 
 The app itself calls no AI at runtime. All research content is built in and labelled "AI draft · unverified" until a person verifies it. The "Copy AI research prompt" button lets a user run fresh research in any AI chat themselves.
 

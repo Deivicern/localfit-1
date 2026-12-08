@@ -29,6 +29,7 @@ export default function Scanner({ onClose, onRun, onManual }: { onClose: () => v
   const [code, setCode] = useState('')
   const [prod, setProd] = useState<Product | null>(null)
   const [target, setTarget] = useState('')
+  const [flash, setFlash] = useState(false)
 
   const stopCamera = () => {
     stopZx.current?.()
@@ -41,6 +42,9 @@ export default function Scanner({ onClose, onRun, onManual }: { onClose: () => v
     const c = raw.replace(/\D/g, '')
     if (!c || done.current) return
     done.current = true
+    setFlash(true)
+    window.setTimeout(() => setFlash(false), 400)
+    try { navigator.vibrate?.(20) } catch { /* not supported */ }
     stopCamera()
     setCode(c)
     setPhase('looking')
@@ -139,6 +143,8 @@ export default function Scanner({ onClose, onRun, onManual }: { onClose: () => v
   }
 
   return (
+    <>
+    {flash && <div aria-hidden className="scan-flash pointer-events-none fixed inset-0 z-[70] bg-white" />}
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Scan a product">
       <div
         data-model="Jagged frontier · AI side: fast local research"
@@ -164,7 +170,8 @@ export default function Scanner({ onClose, onRun, onManual }: { onClose: () => v
               <div className="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-ink">
                 <video ref={video} playsInline muted className="h-full w-full object-cover" />
                 <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                  <div className="relative h-[46%] w-[78%] rounded-[20px] border-2 border-white/90 shadow-[0_0_0_999px_rgba(26,20,22,0.35)]">
+                  <div className="relative h-[46%] w-[78%] rounded-[20px] shadow-[0_0_0_999px_rgba(26,20,22,0.35)]">
+                    <i className="vf-corner tl" /><i className="vf-corner tr" style={{ animationDelay: '60ms' }} /><i className="vf-corner bl" style={{ animationDelay: '120ms' }} /><i className="vf-corner br" style={{ animationDelay: '180ms' }} />
                     <span className="scanline absolute inset-x-3 h-0.5 rounded-full bg-white" />
                   </div>
                 </div>
@@ -242,7 +249,7 @@ export default function Scanner({ onClose, onRun, onManual }: { onClose: () => v
 
         {phase === 'found' && prod && (
           <div className="space-y-4">
-            <div data-model={`Rogers · Observability: sold in ${prod.countries.length} countries`} className="card flex gap-4 p-4">
+            <div data-model={`Rogers · Observability: sold in ${prod.countries.length} countries`} className="card spring-up flex gap-4 p-4">
               <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-[12px] bg-tag">
                 {prod.image ? <img src={prod.image} alt="" className="h-full w-full object-contain" /> : <ScanBarcode size={22} strokeWidth={1.5} className="text-muted" />}
               </div>
@@ -303,5 +310,6 @@ export default function Scanner({ onClose, onRun, onManual }: { onClose: () => v
         )}
       </div>
     </div>
+    </>
   )
 }

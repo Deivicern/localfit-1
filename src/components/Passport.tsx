@@ -69,7 +69,7 @@ export function Passport({ s, toast }: { s: AppState; toast: (m: string) => void
           </div>
           <div className="relative border-t-2 border-dashed border-white/40 p-5 @lg:w-[46%] @lg:border-l-2 @lg:border-t-0 @lg:p-6" style={{ background: 'rgba(255,255,255,0.10)' }}>
             <div className="text-[13px] text-white/75">Verdict</div>
-            <div className="text-[30px] font-semibold leading-tight">{WORD[r.verdict]}</div>
+            <div className="mt-1 inline-block"><span className="stamp relative inline-block rounded-[12px] border-2 border-white/80 px-3 py-0.5 text-[28px] font-semibold leading-tight">{WORD[r.verdict]}</span></div>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[14px]">
               <div><dt className="text-white/70">Readiness</dt><dd className="font-semibold tabular-nums">{r.readiness}%</dd></div>
               <div><dt className="text-white/70">Compatibility</dt><dd className="font-semibold tabular-nums">{sc.compatibility}/10</dd></div>

@@ -229,3 +229,64 @@ button:not(:disabled):active { transform: scale(0.98); }
   .intro-glow { animation: none; }
   .app-reveal { animation: none; }
 }
+
+/* ---------- Motion system ---------- */
+html { overflow-x: clip; }
+.step-in { animation: stepBlur 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes stepBlur { from { opacity: 0; filter: blur(10px); transform: translateY(8px); } to { opacity: 1; filter: none; transform: none; } }
+.step-in > * > * { animation: rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.step-in > * > *:nth-child(2) { animation-delay: 50ms; }
+.step-in > * > *:nth-child(3) { animation-delay: 100ms; }
+.step-in > * > *:nth-child(4) { animation-delay: 150ms; }
+.step-in > * > *:nth-child(5) { animation-delay: 200ms; }
+.step-in > * > *:nth-child(n+6) { animation-delay: 250ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.bar-in, .grow-x { animation: barGrow 620ms cubic-bezier(0.34, 1.4, 0.64, 1) both; transform-origin: left; }
+@keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.donut-seg { animation: donutIn 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes donutIn { from { stroke-dasharray: 0 999; } }
+.spark-draw { stroke-dasharray: 1; animation: sparkDraw 800ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both; }
+@keyframes sparkDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.odo { display: inline-flex; overflow: hidden; height: 1em; line-height: 1; vertical-align: top; }
+.odo-col { display: flex; flex-direction: column; transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+.odo-col > span { height: 1em; }
+@media (prefers-reduced-motion: reduce) {
+  .step-in, .step-in > * > *, .bar-in, .grow-x, .donut-seg, .spark-draw { animation: none !important; }
+  .odo-col { transition: none; }
+}
+/* Hero: one light sweep on entry + pointer tilt */
+.hero { position: relative; overflow: hidden; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%); background-size: 250% 100%; background-position: 130% 0; animation: heroSheen 1.6s cubic-bezier(0.22, 1, 0.36, 1) 250ms both; }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(600px circle at var(--hx, 30%) var(--hy, 0%), rgba(255,255,255,.12), transparent 45%); }
+@keyframes heroSheen { to { background-position: -30% 0; } }
+.verdict-word { display: inline-block; animation: wordLand 640ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both; }
+@keyframes wordLand { from { opacity: 0; filter: blur(8px); transform: scale(1.04); } to { opacity: 1; filter: none; transform: none; } }
+.stamp { animation: stamp 520ms cubic-bezier(0.34, 1.5, 0.64, 1) 300ms both; }
+@keyframes stamp { from { opacity: 0; transform: scale(1.15) rotate(-6deg); } to { opacity: 1; transform: scale(1) rotate(-3deg); } }
+.stamp::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; border: 2px solid rgba(255,255,255,.6); animation: ink 700ms ease-out 650ms both; }
+@keyframes ink { from { opacity: 0.9; transform: scale(0.9); } to { opacity: 0; transform: scale(1.25); } }
+/* Scanner */
+.vf-corner { position: absolute; width: 28px; height: 28px; border-color: #fff; border-style: solid; animation: corner 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.vf-corner.tl { left: -2px; top: -2px; border-width: 3px 0 0 3px; border-top-left-radius: 20px; }
+.vf-corner.tr { right: -2px; top: -2px; border-width: 3px 3px 0 0; border-top-right-radius: 20px; }
+.vf-corner.bl { left: -2px; bottom: -2px; border-width: 0 0 3px 3px; border-bottom-left-radius: 20px; }
+.vf-corner.br { right: -2px; bottom: -2px; border-width: 0 3px 3px 0; border-bottom-right-radius: 20px; }
+@keyframes corner { from { opacity: 0; transform: scale(1.4); } }
+.scan-flash { animation: flashW 380ms ease-out both; }
+@keyframes flashW { from { opacity: 0.9; } to { opacity: 0; } }
+.spring-up { animation: springUp 520ms cubic-bezier(0.34, 1.45, 0.64, 1) both; }
+@keyframes springUp { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
+/* Model lens draw-in */
+body.lens [data-model] { animation: lensIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes lensIn { from { outline-offset: 10px; outline-color: rgba(122,31,61,0); } to { outline-offset: 4px; outline-color: #7a1f3d; } }
+body.lens [data-model]::after { animation: tagPop 360ms cubic-bezier(0.34, 1.5, 0.64, 1) 120ms both; }
+@keyframes tagPop { from { opacity: 0; transform: translateY(4px) scale(0.9); } }
+/* Living colour fields */
+.blobs span { animation: blobDrift 60s ease-in-out infinite alternate; }
+.blobs .b2 { animation-delay: -20s; }
+.blobs .b3 { animation-delay: -40s; }
+@keyframes blobDrift { 0% { translate: 0 0; } 50% { translate: 60px 40px; } 100% { translate: -40px 70px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero { transform: none !important; }
+  .hero::after, .verdict-word, .stamp, .stamp::after, .vf-corner, .spring-up, .blobs span, body.lens [data-model], body.lens [data-model]::after { animation: none !important; }
+}

@@ -80,6 +80,37 @@ export default function App() {
     setRevealed(true)
   }
 
+  // Desktop pointer effects: hero tilt (max 4deg) and magnetic primary buttons
+  useEffect(() => {
+    if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let mag: HTMLElement | null = null
+    const onMove = (e: PointerEvent) => {
+      const t = e.target as HTMLElement
+      const hero = t.closest?.('main .hero') as HTMLElement | null
+      document.querySelectorAll<HTMLElement>('main .hero').forEach((h) => {
+        if (h !== hero) { h.style.removeProperty('--rx'); h.style.removeProperty('--ry') }
+      })
+      if (hero) {
+        const r = hero.getBoundingClientRect()
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+        hero.style.setProperty('--ry', `${((x - 0.5) * 6).toFixed(2)}deg`)
+        hero.style.setProperty('--rx', `${((0.5 - y) * 4).toFixed(2)}deg`)
+        hero.style.setProperty('--hx', `${(x * 100).toFixed(1)}%`)
+        hero.style.setProperty('--hy', `${(y * 100).toFixed(1)}%`)
+      }
+      const btn = t.closest?.('button.bg-accent, .magnetic') as HTMLElement | null
+      if (mag && mag !== btn) { mag.style.translate = ''; mag = null }
+      if (btn && !(btn as HTMLButtonElement).disabled) {
+        const r = btn.getBoundingClientRect()
+        const dx = ((e.clientX - r.left) / r.width - 0.5) * 8, dy = ((e.clientY - r.top) / r.height - 0.5) * 8
+        btn.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`
+        mag = btn
+      }
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    return () => window.removeEventListener('pointermove', onMove)
+  }, [])
+
   // Presentation mode: ?demo=1 loads the Starbucks case, ready to present.
   const demo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === '1'
   useEffect(() => {

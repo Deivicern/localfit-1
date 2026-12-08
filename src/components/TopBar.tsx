@@ -109,7 +109,7 @@ export function Sidebar({ s, onStep }: { s: AppState; onStep: (i: number) => voi
         <div className="px-2 pb-2 text-[13px] text-muted">Steps</div>
         <ol className="relative space-y-1">
           <span
-            className="glass-pill absolute left-0 right-0 h-11 transition-transform duration-200"
+            className="glass-pill absolute left-0 right-0 h-11 transition-transform duration-[420ms] ease-[cubic-bezier(0.34,1.45,0.64,1)]"
             style={{ transform: `translateY(${s.step * 48}px)` }}
             aria-hidden
           />

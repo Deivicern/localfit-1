@@ -28,7 +28,7 @@ export function Sparkline({ points, color = '#7A1F3D', w = 72, h = 26 }: { point
   const d = points.map((v, i) => `${i ? 'L' : 'M'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ')
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden className="shrink-0">
-      <path d={d} fill="none" stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} pathLength={1} className="spark-draw" fill="none" stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
       <circle cx={sx(points.length - 1)} cy={sy(points[points.length - 1])} r={2.5} fill={color} />
     </svg>
   )
@@ -89,6 +89,8 @@ export function Donut({ items, centre, sub }: { items: { label: string; value: n
               stroke={SERIES[i % SERIES.length]}
               strokeWidth={18}
               strokeDasharray={`${Math.max(len - 2, 0)} ${c}`}
+              className="donut-seg"
+              style={{ animationDelay: `${i * 140}ms` }}
               strokeDashoffset={-acc}
               transform={`rotate(-90 ${size / 2} ${size / 2})`}
             />
@@ -118,5 +120,29 @@ export function MiniBar({ value, max = 10, color = '#7A1F3D' }: { value: number;
     <div className="h-1.5 overflow-hidden rounded-full bg-line">
       <div className="bar-in h-full rounded-full" style={{ width: `${Math.min(100, (value / max) * 100)}%`, background: color }} />
     </div>
+  )
+}
+
+/** Odometer: each digit column rolls into place. Non-digits render as-is. */
+export function Odometer({ value }: { value: string }) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    const t = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true)))
+    return () => cancelAnimationFrame(t)
+  }, [])
+  return (
+    <span aria-label={value} className="inline-flex tabular-nums">
+      {value.split('').map((ch, i) =>
+        /\d/.test(ch) ? (
+          <span key={i} aria-hidden className="odo">
+            <span className="odo-col" style={{ transform: `translateY(-${on ? Number(ch) : 0}em)`, transitionDelay: `${i * 60}ms` }}>
+              {'0123456789'.split('').map((d) => <span key={d}>{d}</span>)}
+            </span>
+          </span>
+        ) : (
+          <span key={i} aria-hidden>{ch}</span>
+        ),
+      )}
+    </span>
   )
 }

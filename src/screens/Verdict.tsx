@@ -5,7 +5,7 @@ import { scores } from '../state'
 import type { AttrKey } from '../types'
 import { ATTRS } from '../types'
 import { Card, ModelChip, Serif } from '../components/ui'
-import { Donut, Ring, Sparkline, useCountUp } from '../components/Charts'
+import { Donut, Odometer, Ring, Sparkline } from '../components/Charts'
 import { ATTR_LABEL, HH_LABEL, WEIGHTS, aiCompat, dominant, readiness, type Verdict as V } from '../lib/scoring'
 import { planTotals } from './Reposition'
 import { copyText } from '../lib/clipboard'
@@ -85,7 +85,7 @@ export function Verdict({ s, toast, onRestart }: { s: AppState; toast: (m: strin
                 <span className="h-1.5 w-1.5 rounded-full bg-white" /> Verdict: {v.word} · your call
               </span>
               <h2 className="mt-4 text-[32px] font-semibold leading-[1.08] tracking-[-0.01em] lg:text-[44px]">
-                A <Serif>{v.adj}</Serif> launch for {s.setup.targetCountry}
+                A <span className="verdict-word"><Serif>{v.adj}</Serif></span> launch for {s.setup.targetCountry}
               </h2>
               <p className="mt-3 max-w-lg text-[16px] text-white/85">{v.line}</p>
               {r.capped && <p className="mt-2 text-[14px] text-white/80">Capped at Adapt because Compatibility is {sc.compatibility}/10, below 4.</p>}
@@ -96,7 +96,7 @@ export function Verdict({ s, toast, onRestart }: { s: AppState; toast: (m: strin
                   ['Signal by day', String(t.signal || '-')],
                 ].map(([a, b]) => (
                   <div key={a} className="px-3 first:pl-0">
-                    <dd className="text-[22px] font-semibold leading-tight tabular-nums">{b}</dd>
+                    <dd className="text-[22px] font-semibold leading-tight tabular-nums"><Odometer value={b} /></dd>
                     <dt className="text-[12px] text-white/70">{a}</dt>
                   </div>
                 ))}
@@ -236,7 +236,6 @@ const cumulative = (xs: number[]) => {
 }
 
 function StatTile({ label, value, fmt, chip, icon, spark, model, dark }: { label: string; value: number; fmt: (n: number) => string; chip: string; icon: ReactNode; spark: number[]; model: string; dark?: boolean }) {
-  const n = useCountUp(value)
   return (
     <div data-model={model} className={`${dark ? 'hero' : 'card'} flex min-h-[156px] flex-col rounded-[20px] p-4 lg:p-5`}>
       <div className="flex items-start justify-between gap-2">
@@ -245,7 +244,7 @@ function StatTile({ label, value, fmt, chip, icon, spark, model, dark }: { label
       </div>
       <div className="mt-auto flex items-end justify-between gap-2 pt-4">
         <div className="min-w-0">
-          <div className="text-[32px] font-semibold leading-none tracking-[-0.02em] tabular-nums lg:text-[36px]">{fmt(n)}</div>
+          <div className="text-[32px] font-semibold leading-none tracking-[-0.02em] tabular-nums lg:text-[36px]"><Odometer value={fmt(value)} /></div>
           <div className={`mt-1.5 text-[12px] leading-tight ${dark ? 'text-white/75' : 'text-muted'}`}>{label}</div>
         </div>
         <span className="hidden min-[400px]:block lg:block">
