@@ -1,17 +1,24 @@
 import { useState } from 'react'
-import { ScanEye } from 'lucide-react'
+import { ScanEye, Rocket, Telescope, Gauge, Shapes, Flag, BookOpen } from 'lucide-react'
+import { PRESETS } from '../data/presets'
 import type { AppState } from '../state'
 import { draftIds, judgedCount } from '../state'
-import { Sheet } from './ui'
+import { Sheet, Avatar, initials } from './ui'
 import { MODEL_INFO } from './ModelsSheet'
 
 export const STEPS = [
-  { label: 'Setup', model: 'The problem' },
-  { label: 'Research', model: 'Jagged frontier: AI drafts' },
-  { label: 'Fit', model: 'Rogers: your judgement' },
-  { label: 'Re-position and prototype', model: '4Ps and Houde & Hill' },
-  { label: 'Verdict', model: 'Go, Adapt or Don’t go yet' },
+  { label: 'Setup', model: 'The problem', Icon: Rocket },
+  { label: 'Research', model: 'Jagged frontier: AI drafts', Icon: Telescope },
+  { label: 'Fit', model: 'Rogers: your judgement', Icon: Gauge },
+  { label: 'Re-position and prototype', model: '4Ps and Houde & Hill', Icon: Shapes },
+  { label: 'Verdict', model: 'Go, Adapt or Don’t go yet', Icon: Flag },
 ]
+
+const AV = ['SB', 'ŠB', 'PB']
+export function CaseAvatar({ s, size = 36 }: { s: AppState; size?: number }) {
+  const i = PRESETS.findIndex((p) => p.id === s.presetId)
+  return <Avatar text={i >= 0 ? AV[i] : initials(s.setup.productName || 'New case') || 'LF'} i={i >= 0 ? i : 3} size={size} />
+}
 
 function Mark() {
   return <span className="grid h-7 w-7 place-items-center rounded-[9px] bg-accent" aria-hidden><span className="h-2.5 w-2.5 rounded-full bg-bg" /></span>
@@ -101,10 +108,11 @@ export function Sidebar({ s, onStep }: { s: AppState; onStep: (i: number) => voi
                 aria-current={i === s.step ? 'step' : undefined}
                 className="relative flex h-11 w-full items-center gap-3 rounded-full px-3 text-left text-[15px] text-ink disabled:text-ink/40"
               >
-                <span className={`grid h-6 w-6 place-items-center rounded-full text-[12px] font-semibold ${i === s.step ? 'bg-accent text-white' : 'bg-white/70 text-ink'}`}>
+                <st.Icon size={18} strokeWidth={1.5} className={i === s.step ? 'text-accent' : ''} />
+                <span className="min-w-0 flex-1 truncate">{st.label}</span>
+                <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-semibold tabular-nums ${i === s.step ? 'bg-accent text-white' : 'bg-white/70 text-muted'}`}>
                   {i + 1}
                 </span>
-                <span className="truncate">{st.label}</span>
               </button>
             </li>
           ))}
@@ -115,8 +123,9 @@ export function Sidebar({ s, onStep }: { s: AppState; onStep: (i: number) => voi
         <ul className="space-y-0.5">
           {MODEL_INFO.slice(0, 4).map((m, i) => (
             <li key={m.name}>
-              <button type="button" onClick={() => setInfo(i)} className="flex h-10 w-full items-center rounded-full px-3 text-left text-[15px] text-ink hover:bg-white/50">
-                {m.short}
+              <button type="button" onClick={() => setInfo(i)} className="flex h-10 w-full items-center gap-3 rounded-full px-3 text-left text-[14px] text-ink hover:bg-white/50">
+                <BookOpen size={16} strokeWidth={1.5} className="text-muted" />
+                <span className="truncate">{m.short}</span>
               </button>
             </li>
           ))}
@@ -131,6 +140,13 @@ export function Sidebar({ s, onStep }: { s: AppState; onStep: (i: number) => voi
         </div>
         <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-ink/10">
           <div className="h-full rounded-full bg-accent transition-all" style={{ width: ids.length ? `${(verified / ids.length) * 100}%` : '0%' }} />
+        </div>
+        <div className="mt-4 flex items-center gap-3 border-t border-white/60 pt-4">
+          <CaseAvatar s={s} />
+          <div className="min-w-0">
+            <div className="truncate text-[14px] font-semibold">{s.setup.productName || 'New case'}</div>
+            <div className="truncate text-[12px] text-muted">{s.setup.targetCountry ? `${s.setup.homeCountry || 'Home'} → ${s.setup.targetCountry}` : 'Pick a case to start'}</div>
+          </div>
         </div>
       </div>
       {info !== null && (

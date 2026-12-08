@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Check } from 'lucide-react'
+import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import { draftIds, initialState, judgedCount, withKit, type AppState, type Update } from './state'
-import { kitFor } from './data/presets'
+import { kitFor, PRESETS } from './data/presets'
 import { TopBar, Sidebar, LensToggle } from './components/TopBar'
 import { MODEL_INFO } from './components/ModelsSheet'
 import { Sheet } from './components/ui'
 import { ModelsSheet } from './components/ModelsSheet'
 import { Warning, Btn } from './components/ui'
+import { CaseAvatar } from './components/TopBar'
 import { warnings, WARN_STEP } from './lib/warnings'
 import { Setup } from './screens/Setup'
 import { Research } from './screens/Research'
@@ -14,12 +15,11 @@ import { Fit } from './screens/Fit'
 import { Reposition } from './screens/Reposition'
 import { Verdict } from './screens/Verdict'
 
-const LOAD_STEPS = ['Reading local habits', 'Checking competitor prices', 'Reading cultural values', 'Simulating Gen Z reactions']
 
 export default function App() {
   const [s, setS] = useState<AppState>(initialState)
   const update: Update = useCallback((fn) => setS((prev) => fn(prev)), [])
-  const [loading, setLoading] = useState<number | null>(null)
+  const [loading, setLoading] = useState(false)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
   const [models, setModels] = useState(false)
   const [lens, setLens] = useState(false)
@@ -54,19 +54,22 @@ export default function App() {
   const runResearch = () => {
     const { kit, presetId } = kitFor(s.setup)
     setS((st) => ({ ...withKit(st, kit), presetId, maxStep: 1 }))
-    setLoading(0)
+    setLoading(true)
+    goStep(1)
   }
 
   useEffect(() => {
-    if (loading === null) return
-    if (loading >= LOAD_STEPS.length) {
-      setLoading(null)
-      goStep(1)
-      return
-    }
-    const t = window.setTimeout(() => setLoading((l) => (l === null ? null : l + 1)), 200)
+    if (!loading) return
+    const t = window.setTimeout(() => setLoading(false), 700)
     return () => window.clearTimeout(t)
-  }, [loading, goStep])
+  }, [loading])
+
+  // Presentation mode: ?demo=1 loads the Starbucks case, ready to present.
+  const demo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('demo') === '1'
+  useEffect(() => {
+    if (!demo) return
+    setS((st) => ({ ...st, setup: { ...PRESETS[0].setup }, presetId: PRESETS[0].id, step: 0 }))
+  }, [demo])
 
   const restart = () => {
     setS(initialState)
@@ -89,6 +92,27 @@ export default function App() {
   if (s.step === 3) next = { label: 'See the verdict', onClick: () => goStep(4), disabled: verdictLocked }
 
   const pending = draftIds(s).filter((i) => !s.verified[i]).length + (5 - judged)
+  const keyRef = useRef({ s, next, runResearch })
+  keyRef.current = { s, next, runResearch }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement
+      if (e.metaKey || e.ctrlKey || e.altKey || t.closest('input, textarea, select, [contenteditable]')) return
+      const { s: st, next: nx, runResearch: rr } = keyRef.current
+      if (e.key === 'ArrowRight') {
+        if (st.step === 0) { if (st.setup.productName && st.setup.targetCountry) rr() }
+        else if (nx && !nx.disabled) nx.onClick()
+      } else if (e.key === 'ArrowLeft' && st.step > 0) goStep(st.step - 1)
+      else if (e.key.toLowerCase() === 'l') setLens((l) => !l)
+      else if (e.key.toLowerCase() === 'p' && st.kit && judgedCount(st) === 5) {
+        goStep(4)
+        window.setTimeout(() => document.getElementById('passport')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300)
+      } else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [goStep])
 
   return (
     <div className="min-h-dvh pb-36">
@@ -98,29 +122,33 @@ export default function App() {
         <span className="b3" />
       </div>
       <TopBar s={s} onStep={goStep} onModels={() => setModels(true)} lens={lens} onLens={() => setLens((l) => !l)} />
-      <div className="fixed right-6 top-5 z-40 hidden lg:block">
+      <div className={`fixed right-6 top-5 z-40 hidden ${s.step === 0 ? 'lg:block' : ''}`}>
         <LensToggle on={lens} onToggle={() => setLens((l) => !l)} className="!min-h-10 px-4" />
       </div>
       <Sidebar s={s} onStep={goStep} />
 
       <main className="mx-auto max-w-6xl px-4 pt-5 lg:ml-[292px] lg:px-8 lg:pt-8">
         {s.step > 0 && (
-          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h1 className="text-[22px] font-semibold leading-tight lg:text-[26px]">
-                {s.setup.productName} → {s.setup.targetCountry}
-              </h1>
-              <p className="mt-1 text-[14px] text-muted">
-                {pending > 0 ? `${pending} thing${pending > 1 ? 's' : ''} need${pending > 1 ? '' : 's'} your judgement` : 'Everything has been judged by you'}
-              </p>
-            </div>
-            {next && !next.disabled && (
-              <div className="hidden lg:block">
-                <Btn variant="dark" onClick={next.onClick} className="!min-h-11">
-                  {next.label}
-                </Btn>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 lg:mb-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="hidden sm:block"><CaseAvatar s={s} size={44} /></span>
+              <div className="min-w-0">
+                <h1 className="text-[24px] font-semibold leading-tight tracking-[-0.01em] lg:text-[30px]">
+                  {s.setup.productName} <span className="text-faint">→</span> {s.setup.targetCountry}
+                </h1>
+                <p className="mt-0.5 text-[14px] text-muted">
+                  {pending > 0 ? `${pending} thing${pending > 1 ? 's' : ''} need${pending > 1 ? '' : 's'} your judgement` : 'Everything has been judged by you'} · Step {s.step + 1} of 5
+                </p>
               </div>
-            )}
+            </div>
+            <div className="hidden items-center gap-2 lg:flex">
+              <LensToggle on={lens} onToggle={() => setLens((l) => !l)} className="!min-h-11 px-4" />
+              {next && !next.disabled && (
+                <Btn variant="dark" onClick={next.onClick} className="!min-h-11">
+                  {next.label} <ArrowRight size={18} strokeWidth={1.5} />
+                </Btn>
+              )}
+            </div>
           </div>
         )}
         {ws.length > 0 && (
@@ -132,9 +160,9 @@ export default function App() {
             ))}
           </div>
         )}
-        <div key={s.step} className="fade-in">
+        <div key={s.step} className="step-in">
           {s.step === 0 && <Setup s={s} update={update} onNext={runResearch} />}
-          {s.step === 1 && <Research s={s} update={update} toast={toast} />}
+          {s.step === 1 && (loading ? <ResearchSkeleton /> : <Research s={s} update={update} toast={toast} />)}
           {s.step === 2 && <Fit s={s} update={update} />}
           {s.step === 3 && <Reposition s={s} update={update} />}
           {s.step === 4 && <Verdict s={s} toast={toast} onRestart={restart} />}
@@ -165,25 +193,12 @@ export default function App() {
         </div>
       )}
 
-      {loading !== null && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-bg/80 px-6">
-          <div className="card w-full max-w-sm p-6">
-            <div className="mb-4 text-[14px] text-muted">AI draft · local research for {s.setup.targetCountry}</div>
-            <ul className="space-y-2">
-              {LOAD_STEPS.map((l, i) => (
-                <li key={l} className={`flex items-center gap-2 text-[16px] ${i <= loading ? 'text-ink' : 'text-faint'}`}>
-                  <span className="grid h-5 w-5 place-items-center">{i < loading ? <Check size={16} strokeWidth={2} className="text-accent" /> : '·'}</span>
-                  {l}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      )}
-
       {toastMsg && (
-        <div role="status" className="fixed inset-x-0 bottom-32 z-50 flex justify-center px-5">
-          <div className="fade-in rounded-full bg-ink px-5 py-3 text-[15px] font-medium text-white shadow-lg">{toastMsg}</div>
+        <div role="status" className="pointer-events-none fixed inset-x-0 bottom-32 z-50 flex justify-center px-5 lg:left-[292px]">
+          <div className="glass fade-in flex items-center gap-2 !rounded-full px-5 py-3 text-[15px] font-medium text-ink">
+            <CheckCircle2 size={18} strokeWidth={1.5} className="shrink-0 text-accent" />
+            {toastMsg.replace(/^Copied ✓/, 'Copied ✓')}
+          </div>
         </div>
       )}
 
@@ -209,6 +224,12 @@ export default function App() {
         </Sheet>
       )}
 
+      {demo && (
+        <div className="glass fixed bottom-6 left-6 z-40 hidden !rounded-full px-4 py-2 text-[12px] font-medium text-ink xl:block">
+          ← → to navigate · L for Model lens · P for passport
+        </div>
+      )}
+
       <ModelsSheet
         open={models}
         onClose={() => setModels(false)}
@@ -219,6 +240,31 @@ export default function App() {
           window.setTimeout(() => document.getElementById(anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
         }}
       />
+    </div>
+  )
+}
+
+function ResearchSkeleton() {
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Loading AI research">
+      <div>
+        <div className="skel h-8 w-2/3" />
+        <div className="skel mt-3 h-4 w-1/2" />
+      </div>
+      <p className="text-[14px] text-muted">AI draft · reading local habits, prices, values and Gen Z reactions</p>
+      <div className="grid gap-4 lg:grid-cols-3">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className="card space-y-3 p-5">
+            <div className="flex items-center gap-3">
+              <div className="skel h-8 w-8" />
+              <div className="skel h-4 w-1/2" />
+            </div>
+            <div className="skel h-3 w-full" />
+            <div className="skel h-3 w-11/12" />
+            <div className="skel h-3 w-3/4" />
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

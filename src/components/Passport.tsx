@@ -49,11 +49,11 @@ export function Passport({ s, toast }: { s: AppState; toast: (m: string) => void
   }
 
   return (
-    <section className="space-y-3" data-model="Rogers + 4Ps + Houde & Hill · Launch passport">
+    <section className="@container space-y-3" data-model="Rogers + 4Ps + Houde & Hill · Launch passport">
       <h3 className="text-[18px] font-semibold">Launch passport</h3>
       <div ref={ref} className="hero overflow-hidden !rounded-[24px] p-0 text-white">
-        <div className="flex flex-col md:flex-row">
-          <div className="flex-1 p-5 md:p-6">
+        <div className="flex flex-col @lg:flex-row">
+          <div className="flex-1 p-5 @lg:p-6">
             <div className="text-[13px] text-white/75">LocalFit Launch Passport</div>
             <div className="mt-1 text-[18px] font-semibold">{s.setup.productName}</div>
             <div className="mt-4 flex items-center gap-3 text-[44px] font-semibold leading-none tabular-nums">
@@ -67,7 +67,7 @@ export function Passport({ s, toast }: { s: AppState; toast: (m: string) => void
             </div>
             <div className="mt-4 text-[13px] text-white/75">Issued {date}</div>
           </div>
-          <div className="relative border-t-2 border-dashed border-white/40 p-5 md:w-[46%] md:border-l-2 md:border-t-0 md:p-6" style={{ background: 'rgba(255,255,255,0.10)' }}>
+          <div className="relative border-t-2 border-dashed border-white/40 p-5 @lg:w-[46%] @lg:border-l-2 @lg:border-t-0 @lg:p-6" style={{ background: 'rgba(255,255,255,0.10)' }}>
             <div className="text-[13px] text-white/75">Verdict</div>
             <div className="text-[30px] font-semibold leading-tight">{WORD[r.verdict]}</div>
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[14px]">
@@ -81,7 +81,7 @@ export function Passport({ s, toast }: { s: AppState; toast: (m: string) => void
           </div>
         </div>
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-col gap-2 @sm:flex-row">
         <button
           type="button"
           onClick={async () => toast((await copyText(summary)) ? 'Copied ✓ Passport summary on your clipboard' : 'Copy failed on this browser')}

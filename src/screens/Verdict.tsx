@@ -1,10 +1,11 @@
-import { Copy, RotateCcw } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { CalendarDays, Copy, FlaskConical, Puzzle, RotateCcw, Timer, Wallet } from 'lucide-react'
 import type { AppState } from '../state'
 import { scores } from '../state'
 import type { AttrKey } from '../types'
 import { ATTRS } from '../types'
 import { Card, ModelChip, Serif } from '../components/ui'
-import { Donut, MiniBar, Ring } from '../components/Charts'
+import { Donut, Ring, Sparkline, useCountUp } from '../components/Charts'
 import { ATTR_LABEL, HH_LABEL, WEIGHTS, aiCompat, dominant, readiness, type Verdict as V } from '../lib/scoring'
 import { planTotals } from './Reposition'
 import { copyText } from '../lib/clipboard'
@@ -66,68 +67,97 @@ export function Verdict({ s, toast, onRestart }: { s: AppState; toast: (m: strin
     return d === 0 ? 'same as AI' : `${d > 0 ? '+' : ''}${d} vs AI`
   }
 
+  const tiles: { label: string; value: number; fmt: (n: number) => string; chip: string; icon: ReactNode; spark: number[]; model: string; dark?: boolean }[] = [
+    { label: 'Compatibility, your score', value: sc.compatibility, fmt: (n) => n.toFixed(1).replace(/\.0$/, ''), chip: diff(sc.compatibility, aiCompat(kit)), icon: <Puzzle size={18} strokeWidth={1.5} />, spark: kit.compatSubs.map((c) => s.subs[c.id] ?? 5), model: 'Rogers · Compatibility' },
+    { label: 'Trialability, your score', value: sc.trialability, fmt: (n) => String(Math.round(n)), chip: diff(sc.trialability, kit.suggestions.trialability.score), icon: <FlaskConical size={18} strokeWidth={1.5} />, spark: [kit.suggestions.trialability.score, (kit.suggestions.trialability.score + sc.trialability) / 2, sc.trialability], model: 'Rogers · Trialability' },
+    { label: `Test budget · ${t.sel.length} tests`, value: t.cost, fmt: (n) => k(Math.round(n / 100) * 100), chip: t.cost <= 10000 ? 'under €10k' : 'over €10k', icon: <Wallet size={18} strokeWidth={1.5} />, spark: cumulative(schedule.map((p) => p.costEur)), model: 'Houde & Hill · Test budget', dark: true },
+    { label: 'Days to a verdict', value: t.days, fmt: (n) => (t.days ? String(Math.round(n)) : '-'), chip: t.signal ? `signal day ${t.signal}` : 'no tests', icon: <Timer size={18} strokeWidth={1.5} />, spark: cumulative(schedule.map((p) => p.genZDays)), model: 'Gen Z signal · Days to verdict' },
+  ]
+
   return (
     <div className="space-y-4 lg:space-y-6">
-      {/* Hero */}
-      <section className="hero p-6 lg:p-8" data-model="Rogers · Readiness verdict (your call)">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <span className="glass-dark inline-flex rounded-full px-3 py-1 text-[13px]">Verdict: {v.word} · your call</span>
-            <h2 className="mt-4 text-[32px] font-semibold leading-[1.08] lg:text-[44px]">
-              A <Serif>{v.adj}</Serif> launch for {s.setup.targetCountry}
-            </h2>
-            <p className="mt-3 max-w-lg text-[16px] text-white/85">{v.line}</p>
-            {r.capped && <p className="mt-2 text-[14px] text-white/80">Capped at Adapt because Compatibility is {sc.compatibility}/10, below 4.</p>}
-            <div className="mt-5 flex flex-wrap gap-2 text-[14px]">
-              <span className="glass-dark rounded-full px-3 py-1.5 tabular-nums">Compatibility {sc.compatibility}/10</span>
-              <span className="glass-dark rounded-full px-3 py-1.5 tabular-nums">Test cost {k(t.cost)}</span>
-              <span className="glass-dark rounded-full px-3 py-1.5 tabular-nums">Days to signal {t.signal || '-'}</span>
+      {/* Row 1: hero + test plan */}
+      <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
+        <section className="hero p-6 lg:col-span-8 lg:p-8" data-model="Rogers · Readiness verdict (your call)">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <span className="glass-dark inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px]">
+                <span className="h-1.5 w-1.5 rounded-full bg-white" /> Verdict: {v.word} · your call
+              </span>
+              <h2 className="mt-4 text-[32px] font-semibold leading-[1.08] tracking-[-0.01em] lg:text-[44px]">
+                A <Serif>{v.adj}</Serif> launch for {s.setup.targetCountry}
+              </h2>
+              <p className="mt-3 max-w-lg text-[16px] text-white/85">{v.line}</p>
+              {r.capped && <p className="mt-2 text-[14px] text-white/80">Capped at Adapt because Compatibility is {sc.compatibility}/10, below 4.</p>}
+              <dl className="mt-5 grid max-w-md grid-cols-3 divide-x divide-white/25">
+                {[
+                  ['Compatibility', `${sc.compatibility}/10`],
+                  ['Test cost', k(t.cost)],
+                  ['Signal by day', String(t.signal || '-')],
+                ].map(([a, b]) => (
+                  <div key={a} className="px-3 first:pl-0">
+                    <dd className="text-[22px] font-semibold leading-tight tabular-nums">{b}</dd>
+                    <dt className="text-[12px] text-white/70">{a}</dt>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="shrink-0 self-center">
+              <Ring value={r.readiness} size={148} />
             </div>
           </div>
-          <div className="shrink-0 self-center">
-            <Ring value={r.readiness} />
+          <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+            <button type="button" onClick={copy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-[15px] font-medium text-ink hover:bg-white/90">
+              <Copy size={18} strokeWidth={1.5} /> Copy test plan
+            </button>
+            <button type="button" onClick={onRestart} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/50 px-5 text-[15px] font-medium text-white hover:bg-white/10">
+              <RotateCcw size={18} strokeWidth={1.5} /> Start over
+            </button>
           </div>
-        </div>
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-          <button type="button" onClick={copy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-5 text-[15px] font-medium text-ink hover:bg-white/90">
-            <Copy size={17} strokeWidth={1.5} /> Copy test plan
-          </button>
-          <button type="button" onClick={onRestart} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/60 px-5 text-[15px] font-medium text-white hover:bg-white/10">
-            <RotateCcw size={17} strokeWidth={1.5} /> Start over
-          </button>
-        </div>
-      </section>
+        </section>
 
-      {/* Stat tiles */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        <Card className="!p-4" model="Rogers · Compatibility">
-          <div className="text-[13px] text-muted">Compatibility</div>
-          <div className="my-1 text-[36px] font-semibold leading-none tabular-nums">{sc.compatibility}</div>
-          <MiniBar value={sc.compatibility} />
-          <span className="mt-2 inline-block rounded-full bg-tag px-2 py-0.5 text-[12px] text-muted">{diff(sc.compatibility, aiCompat(kit))}</span>
-        </Card>
-        <Card className="!p-4" model="Rogers · Trialability">
-          <div className="text-[13px] text-muted">Trialability</div>
-          <div className="my-1 text-[36px] font-semibold leading-none tabular-nums">{sc.trialability}</div>
-          <MiniBar value={sc.trialability} />
-          <span className="mt-2 inline-block rounded-full bg-tag px-2 py-0.5 text-[12px] text-muted">{diff(sc.trialability, kit.suggestions.trialability.score)}</span>
-        </Card>
-        <Card className="!p-4" model="Houde & Hill · Test budget">
-          <div className="text-[13px] text-muted">Test budget</div>
-          <div className="my-1 text-[36px] font-semibold leading-none tabular-nums">{k(t.cost)}</div>
-          <MiniBar value={t.cost} max={15000} color="#C98A9B" />
-          <span className="mt-2 inline-block rounded-full bg-tag px-2 py-0.5 text-[12px] text-muted">{t.sel.length} tests</span>
-        </Card>
-        <Card className="!p-4" model="Gen Z signal · Days to verdict">
-          <div className="text-[13px] text-muted">Days to verdict</div>
-          <div className="my-1 text-[36px] font-semibold leading-none tabular-nums">{t.days || '-'}</div>
-          <MiniBar value={t.days} max={30} color="#D8B48A" />
-          <span className="mt-2 inline-block rounded-full bg-tag px-2 py-0.5 text-[12px] text-muted">first signal day {t.signal || '-'}</span>
+        <Card className="lg:col-span-4" model="Houde & Hill · Test plan">
+          <div className="mb-4 flex items-start justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="text-[40px] font-semibold leading-none tabular-nums text-accent">{String(schedule.length).padStart(2, '0')}</span>
+              <div>
+                <div className="text-[15px] font-semibold">Test plan</div>
+                <div className="text-[13px] text-muted">{schedule.length ? `${t.days} days in parallel` : 'No tests yet'}</div>
+              </div>
+            </div>
+            <span className="chip"><CalendarDays size={18} strokeWidth={1.5} /></span>
+          </div>
+          {schedule.length ? (
+            <ul className="space-y-2">
+              {schedule.map((p, i) => (
+                <li key={p.id} className="flex gap-3 rounded-[12px] bg-tag/70 p-3">
+                  <span className="w-12 shrink-0 pt-0.5 text-[13px] font-medium tabular-nums text-muted">Day {p.genZDays}</span>
+                  <span className="min-w-0 flex-1 border-l-2 border-accent pl-3">
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="text-[14px] font-semibold leading-snug">{p.name}</span>
+                      {i === 0 && <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-white">Next</span>}
+                    </span>
+                    <span className="mt-0.5 block text-[12px] text-muted">{HH_LABEL[dominant(p)]} · €{p.costEur.toLocaleString('en')}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-[15px] text-red">No tests selected. The full launch would be the first test. Go back one step and pick a prototype.</p>
+          )}
         </Card>
       </div>
 
+      {/* Row 2: stat tiles */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-6">
+        {tiles.map((x) => (
+          <StatTile key={x.label} {...x} />
+        ))}
+      </div>
+
+      {/* Row 3: position, risks, budget */}
       <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
-        <div className="space-y-4 lg:col-span-7 lg:space-y-6">
+        <div className="space-y-4 lg:col-span-8 lg:space-y-6">
           <Card model="4Ps · Position">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[18px] font-semibold">Chosen position</h3>
@@ -167,35 +197,15 @@ export function Verdict({ s, toast, onRestart }: { s: AppState; toast: (m: strin
           </details>
         </div>
 
-        <div className="space-y-4 lg:col-span-5 lg:space-y-6">
-          <Card model="Houde & Hill · Test plan">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[18px] font-semibold">Test plan</h3>
-              <ModelChip label="Houde & Hill · Prototypes" />
-            </div>
-            {schedule.length ? (
-              <ul className="space-y-3">
-                {schedule.map((p) => (
-                  <li key={p.id} className="border-l-2 border-accent pl-3">
-                    <div className="text-[13px] text-muted">Day {p.genZDays} · first signal</div>
-                    <div className="text-[15px] font-medium">{p.name}</div>
-                    <div className="text-[13px] text-muted">{HH_LABEL[dominant(p)]} · €{p.costEur.toLocaleString('en')} · pass if {p.metric}</div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-[15px] text-red">No tests selected. The full launch would be the first test.</p>
-            )}
-          </Card>
-
+        <div className="space-y-4 lg:col-span-4 lg:space-y-6">
           {t.sel.length > 0 && (
-            <Card>
-              <h3 className="mb-3 text-[18px] font-semibold">{kit.hindsight ? 'Hindsight' : 'Where the test budget goes'}</h3>
-              {kit.hindsight && <p className="mb-4 text-[15px] leading-relaxed text-ink">{kit.hindsight}</p>}
+            <Card model="Houde & Hill · Budget mix">
+              <h3 className="text-[18px] font-semibold">Where the test budget goes</h3>
+              <p className="mb-4 text-[13px] text-muted">Per prototype, in euros</p>
               <Donut items={t.sel.map((p) => ({ label: p.name, value: p.costEur }))} centre={k(t.cost)} sub="test budget" />
             </Card>
           )}
-          {t.sel.length === 0 && kit.hindsight && (
+          {kit.hindsight && (
             <Card>
               <h3 className="mb-2 text-[18px] font-semibold">Hindsight</h3>
               <p className="text-[15px] leading-relaxed text-ink">{kit.hindsight}</p>
@@ -204,8 +214,44 @@ export function Verdict({ s, toast, onRestart }: { s: AppState; toast: (m: strin
         </div>
       </div>
 
-      <HindsightReplay s={s} />
-      <Passport s={s} toast={toast} />
+      {/* Row 4: replay + passport */}
+      <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
+        {s.presetId === 'starbucks-au' && (
+          <div className="lg:col-span-7">
+            <HindsightReplay s={s} />
+          </div>
+        )}
+        <div id="passport" className={`scroll-mt-28 ${s.presetId === 'starbucks-au' ? 'lg:col-span-5' : 'lg:col-span-12'}`}>
+          <Passport s={s} toast={toast} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const cumulative = (xs: number[]) => {
+  let a = 0
+  const out = [0, ...xs.map((x) => (a += x))]
+  return out.length > 1 ? out : [0, 0]
+}
+
+function StatTile({ label, value, fmt, chip, icon, spark, model, dark }: { label: string; value: number; fmt: (n: number) => string; chip: string; icon: ReactNode; spark: number[]; model: string; dark?: boolean }) {
+  const n = useCountUp(value)
+  return (
+    <div data-model={model} className={`${dark ? 'hero' : 'card'} flex min-h-[156px] flex-col rounded-[20px] p-4 lg:p-5`}>
+      <div className="flex items-start justify-between gap-2">
+        <span className={`chip ${dark ? 'chip-dark' : ''}`}>{icon}</span>
+        <span className={`max-w-[60%] truncate rounded-full px-2 py-0.5 text-[11px] font-medium ${dark ? 'bg-white/90 text-accent' : 'bg-tag text-muted'}`}>{chip}</span>
+      </div>
+      <div className="mt-auto flex items-end justify-between gap-2 pt-4">
+        <div className="min-w-0">
+          <div className="text-[32px] font-semibold leading-none tracking-[-0.02em] tabular-nums lg:text-[36px]">{fmt(n)}</div>
+          <div className={`mt-1.5 text-[12px] leading-tight ${dark ? 'text-white/75' : 'text-muted'}`}>{label}</div>
+        </div>
+        <span className="hidden min-[400px]:block lg:block">
+          <Sparkline points={spark} color={dark ? '#fff' : '#7A1F3D'} w={56} />
+        </span>
+      </div>
     </div>
   )
 }

@@ -91,7 +91,7 @@ export function HindsightReplay({ s }: { s: AppState }) {
         />
       </label>
 
-      <div className="mt-2 grid gap-4 sm:grid-cols-2">
+      <div className="@container mt-2"><div className="grid gap-4 @md:grid-cols-2">
         <div>
           <div className="mb-2 text-[13px] font-medium text-muted">What happened</div>
           <ol className="space-y-2">
@@ -112,7 +112,7 @@ export function HindsightReplay({ s }: { s: AppState }) {
             ))}
           </ol>
         </div>
-      </div>
+      </div></div>
 
       {i === POINTS.length - 1 && (
         <div className="hero fade-in mt-5 p-4">

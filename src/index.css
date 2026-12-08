@@ -150,3 +150,29 @@ body.lens main :where(section, div, p, h1, h2, h3, h4, ul, ol, li, label, button
   opacity: 0.4;
   transition: opacity 150ms ease;
 }
+
+/* Polish: craft details */
+button, a, summary, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled):active { transform: scale(0.98); }
+:where(button, a, summary, input, textarea, select):focus-visible {
+  outline: 2px solid rgba(122, 31, 61, 0.3);
+  outline-offset: 2px;
+}
+.step-in { animation: stepIn 200ms ease-out both; }
+@keyframes stepIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ring-in { animation: ringIn 500ms ease-out both; }
+@keyframes ringIn { from { stroke-dashoffset: var(--c); } }
+.bar-in { animation: growX 500ms ease-out both; transform-origin: left; }
+.chip { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #f4eeea; color: #7a1f3d; flex-shrink: 0; }
+.chip-dark { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.skel {
+  border-radius: 12px;
+  background: linear-gradient(90deg, #efe7e2 0%, #f8f3f0 50%, #efe7e2 100%);
+  background-size: 200% 100%;
+  animation: shimmer 900ms linear infinite;
+}
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.hairline { stroke: #ece4df; }
+@media (prefers-reduced-motion: reduce) {
+  .step-in, .ring-in, .bar-in, .grow-x, .fade-in, .skel { animation: none !important; }
+}
