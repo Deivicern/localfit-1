@@ -2,6 +2,7 @@
 
 **Live app:** https://localfit-two.vercel.app
 **Repo:** https://github.com/augustaskertenis/localfit
+**Presentation mode:** https://localfit-two.vercel.app/?demo=1 (loads the Starbucks case; → / ← move between steps, L toggles Model lens, P jumps to the Launch passport)
 
 MNG304 Principles of Management and Entrepreneurship · Topic 10 hackathon · Challenge I4 "A product the new country doesn't want".
 

@@ -155,9 +155,9 @@ export function Btn({
   disabled?: boolean
   className?: string
 }) {
-  const base = 'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl px-5 text-[16px] font-medium transition active:scale-[0.99]'
+  const base = 'inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-5 text-[16px] font-medium transition'
   const styles = disabled
-    ? 'bg-line text-faint'
+    ? 'cursor-not-allowed bg-line text-muted'
     : variant === 'primary'
       ? 'bg-accent text-white hover:bg-accent-hover'
       : variant === 'dark'

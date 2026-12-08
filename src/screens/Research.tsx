@@ -69,7 +69,8 @@ export function Research({ s, update, toast }: { s: AppState; update: Update; to
         </div>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
+      <div className="grid content-start gap-4 lg:col-span-8 lg:grid-cols-2 lg:gap-6">
         {s.kit.research.map((r) => (
           <AiDraft key={r.id} model={`Jagged frontier · AI side · informs Rogers ${ATTR_SHORT[r.informs]}`} title={r.title} verified={!!s.verified[r.id]} onVerify={(v) => setVerified(r.id, v)}>
             <div className="mb-3">
@@ -103,7 +104,12 @@ export function Research({ s, update, toast }: { s: AppState; update: Update; to
         ))}
       </div>
 
-      <GenZPanel s={s} update={update} />
+      <div className="lg:col-span-4">
+        <div className="lg:sticky lg:top-6">
+          <GenZPanel s={s} update={update} />
+        </div>
+      </div>
+      </div>
     </div>
   )
 }
